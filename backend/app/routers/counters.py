@@ -2,7 +2,8 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from ..ai.text import norm
+from scq_ai.text import norm
+
 from ..db import get_db
 from ..deps import staff_only
 from ..models import MANAGER_ROLES, Counter, Ticket, User, hash_nid

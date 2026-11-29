@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
-from ..ai import assistant, forecast as fc, wait_model
+from ..ai_bridge import assistant_answer, forecast_department, train_wait_model
 from ..db import get_db
 from ..deps import admin_only, current_user, manager_only
 from ..models import Department, Notification, Service, User
@@ -96,20 +96,20 @@ def wait_estimate(service_id: int, db: Session = Depends(get_db)):
 def forecast(department_id: int, weeks: int = Query(8, ge=1, le=52), db: Session = Depends(get_db),
              _=Depends(manager_only)):
     get_or_404(db, Department, department_id, "القسم غير موجود")
-    return fc.forecast(db, department_id, weeks)
+    return forecast_department(db, department_id, weeks)
 
 
 @router.post("/ai/assistant", tags=["ai"])
 def ask(body: AssistantIn, db: Session = Depends(get_db)):
-    def wait_info(s):
+    def wait_info(service_id: int):
+        s = db.get(Service, service_id)
         return queue.estimate(db, s, len(queue.queue_for(db, [s.id])))
-    return assistant.answer(db, body.question, wait_info)
+    return assistant_answer(db, body.question, wait_info)
 
 
 @router.post("/ai/wait-model/train", tags=["ai"])
 def train(db: Session = Depends(get_db), _=Depends(admin_only)):
-    X, y = wait_model.rows_from_db(db)
-    return wait_model.train(X, y)
+    return train_wait_model(db)
 
 
 @router.get("/ai/ratings-insights", tags=["ai"])

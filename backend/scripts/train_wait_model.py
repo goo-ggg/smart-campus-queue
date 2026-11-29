@@ -1,23 +1,14 @@
-"""تدريب موديل وقت الانتظار:
-  من القاعدة (تذاكر حقيقية):   python -m scripts.train_wait_model
-  من بيانات وهمية (CSV):        python -m scripts.train_wait_model data/synthetic_tickets.csv"""
-import csv
-import sys
-
-from app.ai.wait_model import rows_from_db, train
+"""تدريب موديل وقت الانتظار من التذاكر الحقيقية في قاعدة البيانات:
+  python -m scripts.train_wait_model
+(للتدريب من CSV انظر ai/scripts/train_wait_model.py)"""
+from app.ai_bridge import train_wait_model
 from app.db import SessionLocal
 
 
-def main(path: str | None = None):
-    if path:
-        with open(path) as f:
-            r = list(csv.reader(f))[1:]
-        X, y = [[float(v) for v in row[:6]] for row in r], [float(row[6]) for row in r]
-    else:
-        with SessionLocal() as db:
-            X, y = rows_from_db(db)
-    print(train(X, y))
+def main():
+    with SessionLocal() as db:
+        print(train_wait_model(db))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else None)
+    main()

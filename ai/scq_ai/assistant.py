@@ -4,7 +4,6 @@
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from ..models import Service
 from .text import norm
 
 THRESHOLD = 0.22
@@ -24,13 +23,14 @@ FAQ = [
 ]
 
 
-def _service_text(s: Service) -> str:
-    docs = " ".join(d.name for d in s.required_documents)
-    return f"{s.name} {s.name} {s.description} {s.department.name} {docs}"
+def _service_text(s: dict) -> str:
+    docs = " ".join(d["name"] for d in s["documents"])
+    return f"{s['name']} {s['name']} {s['description']} {s['department']} {docs}"
 
 
-def answer(db, question: str, wait_info=None) -> dict:
-    services = db.query(Service).filter_by(is_active=True).all()
+def answer(question: str, services: list[dict], wait_info=None) -> dict:
+    """services: [{id, name, description, department, avg_minutes, documents: [{name, is_mandatory}]}]
+    wait_info(service_id) → {"ahead", "minutes"} اختياري."""
     items = [("service", s, _service_text(s)) for s in services] + [("faq", f, f[0]) for f in FAQ]
     if not items:
         return {"answer": "لا توجد خدمات مسجّلة بعد.", "confidence": 0.0, "matched": None, "suggestions": []}
@@ -39,7 +39,7 @@ def answer(db, question: str, wait_info=None) -> dict:
     sims = cosine_similarity(vec.transform([norm(question)]), vec.transform(corpus))[0]
     order = sims.argsort()[::-1]
     best = order[0]
-    suggestions = [items[i][1].name for i in order[:5] if items[i][0] == "service"][:3]
+    suggestions = [items[i][1]["name"] for i in order[:5] if items[i][0] == "service"][:3]
     conf = float(sims[best])
     if conf < THRESHOLD:
         return {"answer": "لم أفهم سؤالك بدقة. جرّب اسم الخدمة (مثل «إثبات قيد») أو تواصل مع موظف شؤون الطلاب.",
@@ -47,14 +47,14 @@ def answer(db, question: str, wait_info=None) -> dict:
     kind, obj, _ = items[best]
     if kind == "faq":
         return {"answer": obj[1], "confidence": round(conf, 2), "matched": {"type": "faq"}, "suggestions": []}
-    s: Service = obj
-    docs = "، ".join(d.name + ("" if d.is_mandatory else " (اختياري)") for d in s.required_documents)
-    text = f"خدمة «{s.name}» تتبع {s.department.name}. "
+    s = obj
+    docs = "، ".join(d["name"] + ("" if d.get("is_mandatory", True) else " (اختياري)") for d in s["documents"])
+    text = f"خدمة «{s['name']}» تتبع {s['department']}. "
     text += f"المستندات المطلوبة: {docs}. " if docs else "لا تحتاج مستندات مسبقة. "
-    text += f"متوسط مدة الخدمة {s.avg_minutes} دقائق."
+    text += f"متوسط مدة الخدمة {s['avg_minutes']} دقائق."
     if wait_info:
-        w = wait_info(s)
+        w = wait_info(s["id"])
         text += f" حاليًا في الانتظار {w['ahead']}، والانتظار المتوقع حوالي {w['minutes']:.0f} دقيقة."
     return {"answer": text, "confidence": round(conf, 2),
-            "matched": {"type": "service", "id": s.id, "name": s.name},
-            "suggestions": [x for x in suggestions if x != s.name]}
+            "matched": {"type": "service", "id": s["id"], "name": s["name"]},
+            "suggestions": [x for x in suggestions if x != s["name"]]}

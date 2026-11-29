@@ -115,10 +115,10 @@ def open_counters(db, service_id: int) -> int:
 
 
 def estimate(db, service: Service, ahead: int, single_counter: bool = False) -> dict:
-    from ..ai.wait_model import predict
+    from ..ai_bridge import predict_wait
     oc = 1 if single_counter else open_counters(db, service.id)
     rule = ahead * service.avg_minutes / max(1, oc)
-    ml = None if single_counter else predict(service, ahead, oc, local_now())
+    ml = None if single_counter else predict_wait(service, ahead, oc, local_now())
     m = ml if ml is not None else rule
     return {"ahead": ahead, "open_counters": oc, "minutes": round(m, 1),
             "range": [floor(m * 0.8), ceil(m * 1.2)], "method": "ml" if ml is not None else "rule"}

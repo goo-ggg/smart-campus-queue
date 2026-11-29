@@ -1,6 +1,6 @@
 """تدريب قارئ الأرقام العربية الهندية (٠-٩) المستخدم في OCR:
-  python -m scripts.train_digits [مجلد الخطوط]
-لو المجلد فارغ ينزّل 18 خطًا عربيًا مجانيًا من مستودع Google Fonts. الناتج: app/ai/models/digits.joblib"""
+  python scripts/train_digits.py [مجلد الخطوط]
+لو المجلد فارغ ينزّل 18 خطًا عربيًا مجانيًا من مستودع Google Fonts. الناتج: scq_ai/models/digits.joblib"""
 import glob
 import os
 import sys
@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from sklearn.svm import SVC
 
-from app.ai.ocr import MODEL, digit_features
+from scq_ai.ocr import MODEL, digit_features
 
 DIG = "٠١٢٣٤٥٦٧٨٩"
 FONTS = ["amiri/Amiri-Regular.ttf", "amiri/Amiri-Bold.ttf", "cairo/Cairo%5Bslnt,wght%5D.ttf",

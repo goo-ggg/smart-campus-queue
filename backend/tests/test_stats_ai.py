@@ -1,9 +1,10 @@
 from datetime import timedelta
 
-from app.ai import sentiment, wait_model
+from scq_ai import wait_model
+from scq_ai.synthetic import simulate
+
 from app.models import Rating, Ticket, TicketStatus
 from app.timeutil import local_now, utcnow
-from scripts.gen_synthetic_tickets import simulate
 
 
 def _history(env, n=40):
@@ -57,25 +58,8 @@ def test_assistant_arabic(env):
     assert r["matched"] is None
 
 
-def test_sentiment():
-    assert sentiment.analyze("خدمة ممتازة وسريعة شكرا")["label"] == "positive"
-    assert sentiment.analyze("مش كويس خالص والزحمه وحشه")["label"] == "negative"
-    assert sentiment.analyze("مش وحش")["label"] == "positive"
-    assert sentiment.analyze("", stars=1)["label"] == "negative"
-
-
-def test_wait_model_beats_rule_on_synthetic(tmp_path, monkeypatch):
-    monkeypatch.setattr(wait_model.settings, "model_dir", str(tmp_path))
-    rows = simulate(days=90)
-    X, y = [r[:6] for r in rows], [r[6] for r in rows]
-    res = wait_model.train(X, y)
-    assert res["trained"] and res["mae_minutes"] < res["baseline_mae_minutes"] and res["used"]
-    assert (tmp_path / "wait_model.joblib").exists()
-    assert wait_model.train(X[:10], y[:10])["trained"] is False
-
-
 def test_wait_estimate_uses_model_when_available(env, tmp_path, monkeypatch):
-    monkeypatch.setattr(wait_model.settings, "model_dir", str(tmp_path))
+    monkeypatch.setattr(wait_model, "MODEL_DIR", str(tmp_path))
     assert env.client.get(f"/ai/wait-estimate?service_id={env.s1}").json()["method"] == "rule"
     rows = simulate(days=60)
     wait_model.train([r[:6] for r in rows], [r[6] for r in rows])

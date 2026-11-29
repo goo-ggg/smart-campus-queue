@@ -7,7 +7,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, 
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
-from ..ai.sentiment import analyze
+from ..ai_bridge import analyze_sentiment as analyze
 from ..config import settings
 from ..db import get_db
 from ..deps import staff_only, student_only

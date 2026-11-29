@@ -12,3 +12,8 @@ __pycache__/
 .pytest_cache/
 .venv/
 docs/book/source/book.html
+docs/phases/source/out/
+docs/phases/source/img/
+docs/book/source/book.pdf
+ai/data/
+*.egg-info/

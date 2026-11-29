@@ -4,8 +4,9 @@ from datetime import date as Date, timedelta
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from ..ai.forecast import forecast
-from ..ai.text import norm
+from scq_ai.text import norm
+
+from ..ai_bridge import forecast_department
 from ..db import get_db
 from ..deps import student_only
 from ..models import Counter, Department, Service, User
@@ -88,7 +89,7 @@ def summary(db: Session = Depends(get_db)):
 def department_live(dept_id: int, db: Session = Depends(get_db)):
     d = get_or_404(db, Department, dept_id, "القسم غير موجود")
     info = live_info(db, d)
-    today = forecast(db, d.id, weeks=8, days_ahead=1)["days"][0]
+    today = forecast_department(db, d.id, weeks=8, days_ahead=1)["days"][0]
     now_h = local_now().hour
     later = [h for h in today["hours"] if h["hour"] > now_h]
     info["best_hour_today"] = min(later, key=lambda h: h["expected_tickets"])["hour"] if later else None

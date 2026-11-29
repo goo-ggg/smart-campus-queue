@@ -8,15 +8,17 @@ import numpy as np
 from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error
 
-from ..config import settings
-from ..timeutil import to_local, utcnow
+from datetime import timezone
 
 FEATURES = ["ahead", "open_counters", "avg_minutes", "hour", "weekday", "service_id", "rule_minutes"]
 _cache: dict = {"model": None, "mtime": None}
 
 
+MODEL_DIR = os.environ.get("SCQ_MODEL_DIR", "ml_models")  # يضبطه الباك إند من إعداداته
+
+
 def model_path() -> str:
-    return os.path.join(settings.model_dir, "wait_model.joblib")
+    return os.path.join(MODEL_DIR, "wait_model.joblib")
 
 
 def _load():
@@ -44,28 +46,15 @@ def _with_rule(X) -> np.ndarray:
     return np.c_[X, [rule(r) for r in X]]
 
 
-def predict(service, ahead: int, oc: int, when: datetime) -> float | None:
+def predict(service_id: int, avg_minutes: float, ahead: int, oc: int, when: datetime) -> float | None:
+    """الوقت المتوقع بالدقائق، أو None لو لا يوجد موديل معتمد (فيستخدم الباك إند القاعدة البسيطة)."""
     if ahead == 0:
         return None  # القاعدة تكفي
     bundle = _load()
     if not bundle:
         return None
-    x = _with_rule([feature_row(ahead, oc, service.avg_minutes, when, service.id)])
+    x = _with_rule([feature_row(ahead, oc, avg_minutes, when, service_id)])
     return max(0.0, float(bundle["model"].predict(x)[0]))
-
-
-def rows_from_db(db):
-    """بيانات تدريب بلا أي بيانات شخصية: ميزات وقت الحجز + الانتظار الفعلي."""
-    from ..models import Service, Ticket
-    q = (db.query(Ticket, Service.avg_minutes).join(Service, Ticket.service_id == Service.id)
-         .filter(Ticket.called_at.isnot(None), Ticket.ahead_at_booking.isnot(None))
-         .order_by(Ticket.created_at))
-    X, y = [], []
-    for t, avg in q:
-        X.append(feature_row(t.ahead_at_booking, t.open_counters_at_booking or 0, avg,
-                             to_local(t.created_at), t.service_id))
-        y.append((t.called_at - t.created_at).total_seconds() / 60)
-    return X, y
 
 
 def train(X, y, min_rows: int = 200, save: bool = True) -> dict:
@@ -82,7 +71,7 @@ def train(X, y, min_rows: int = 200, save: bool = True) -> dict:
     result = {"trained": True, "rows": len(X), "mae_minutes": round(mae, 2),
               "baseline_mae_minutes": round(base, 2), "used": bool(mae < base)}
     if save and mae < base:
-        os.makedirs(settings.model_dir, exist_ok=True)
-        joblib.dump({"model": model, "features": FEATURES, "trained_at": utcnow().isoformat(), **result},
+        os.makedirs(MODEL_DIR, exist_ok=True)
+        joblib.dump({"model": model, "features": FEATURES, "trained_at": datetime.now(timezone.utc).isoformat(), **result},
                     model_path())
     return result

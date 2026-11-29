@@ -7,15 +7,15 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPExcepti
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
-from ..ai import ocr
-from ..ai.doc_quality import check
+from scq_ai.text import norm
+
+from ..ai_bridge import check_quality, read_document
 from ..audit import audit
 from ..config import settings
 from ..db import get_db
 from ..deps import current_user, staff_only, student_only
 from ..models import (STAFF_ROLES, DocStatus, Document, RequestStatus, RequiredDocument, Service, ServiceRequest,
                       User)
-from ..ai.text import norm
 from ..models import Counter, Ticket, TicketStatus
 from ..schemas import DocReviewIn, DocumentOut, PaymentIn, RequestIn, RequestOut, RequestStatusIn
 from ..timeutil import local_now
@@ -51,11 +51,10 @@ def _sniff(data: bytes):
 
 def _inspect(data: bytes, ctype: str, rd, r: ServiceRequest) -> dict:
     """فحص الجودة (AI-4) + قراءة المستند OCR (AI-6)."""
-    q = check(data, ctype)
+    q = check_quality(data, ctype)
     if settings.enable_ocr:
         try:
-            q["ocr"] = ocr.analyze(data, ctype, ocr.expected_kind(rd.name if rd else None),
-                                   r.student.nid_hash, r.service.fee)
+            q["ocr"] = read_document(data, ctype, rd.name if rd else None, r.student, r.service.fee)
         except Exception as e:  # OCR لا يجب أن يمنع الرفع أبدًا
             q["ocr"] = {"available": True, "error": type(e).__name__, "issues": ["تعذّرت القراءة الآلية — يراجعه الموظف"]}
     return q

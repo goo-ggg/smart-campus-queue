@@ -242,3 +242,5 @@ table.cmp{break-inside:avoid}
 .listing pre{orphans:6; widows:6}
 .lst-h,.lst-x{break-inside:avoid}
 .lst-h{break-after:avoid}
+pre.tree{background:#16112B; color:#E9E3FF; font:500 8.6pt/1.75 'JetBrains Mono','IBM Plex Sans Arabic'; padding:4mm 6mm;
+  border-radius:3mm; text-align:left; white-space:pre; break-inside:avoid}

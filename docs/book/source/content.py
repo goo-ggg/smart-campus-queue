@@ -19,7 +19,7 @@ ABSTRACT_AR = """
 <p>تم تنفيذ الخادم (Backend) بلغة Python وإطار FastAPI وقاعدة بيانات PostgreSQL، ويضم أكثر من 100 نقطة اتصال (API)
 و21 جدولًا، مع ستة مكونات للذكاء الاصطناعي تعمل محليًا ومجانًا: توقع وقت الانتظار، وتوقع الازدحام، ومساعد ذكي يجيب
 بالعربية، وفحص جودة المستندات المرفوعة، وقراءة المستندات آليًا (OCR) والتحقق من أن بطاقة الرقم القومي تخص الطالب، وتحليل
-مشاعر تقييمات الطلاب. وتم التحقق من النظام بـ 56 اختبارًا تلقائيًا،
+مشاعر تقييمات الطلاب. وتم التحقق من النظام بـ 60 اختبارًا تلقائيًا،
 منها 20 اختبارًا يطابق كل شاشة من شاشات التصميم، وبتجربة فعلية على كشوف 1242 طالبًا من الكلية.</p>
 """
 
@@ -32,7 +32,7 @@ dashboard with proactive document review, and management gets daily KPIs and rep
 <p>The backend is built with Python, FastAPI and PostgreSQL (100+ API endpoints, 21 tables) and includes six free,
 locally-run AI components: wait-time prediction, crowd forecasting, an Arabic student assistant, document-quality
 checking, Arabic document OCR that verifies the uploaded national-ID card belongs to the student, and sentiment analysis
-of ratings. The system is verified by 56 automated tests — 20 of them map one-to-one
+of ratings. The system is verified by 60 automated tests — 20 of them map one-to-one
 to the UI screens — and by a real import of 1,242 student records.</p>
 """
 

@@ -1,18 +1,18 @@
 # Smart Campus Queue — Backend
 
-نظام طوابير وحجز دور لشؤون الطلاب. FastAPI + PostgreSQL، وكل الـ AI محلي ومجاني (scikit-learn).
+الخادم: FastAPI + PostgreSQL. الذكاء الاصطناعي في مجلد `../ai` (مكتبة `scq_ai` المستقلة) ويُستدعى من `app/ai_bridge.py` فقط.
 
 ## تشغيل سريع (Docker)
 ```bash
 cp .env.example .env      # غيّر القيم السرية
-docker compose up -d --build
+docker compose up -d --build   # يبني من جذر المشروع لأنه يحتاج مجلد ai/
 ```
 - API: http://localhost:8000/docs
 
 ## تشغيل للتطوير (بدون Docker للـ API)
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -e ../ai -r requirements.txt
 docker compose up -d db
 alembic upgrade head
 uvicorn app.main:app --reload
@@ -31,10 +31,9 @@ PYTHONPATH=. pytest -q
 ```
 
 ## الـ AI
+توليد البيانات والتدريب من CSV في `../ai/scripts`. التدريب من تذاكر النظام الحقيقية:
 ```bash
-PYTHONPATH=. python -m scripts.gen_synthetic_tickets 120         # بيانات وهمية بلا بيانات شخصية
-PYTHONPATH=. python -m scripts.train_wait_model data/synthetic_tickets.csv
-PYTHONPATH=. python -m scripts.train_wait_model                  # من التذاكر الحقيقية لاحقًا
+PYTHONPATH=. python -m scripts.train_wait_model
 ```
 
 ## نسخ احتياطي
@@ -42,4 +41,4 @@ PYTHONPATH=. python -m scripts.train_wait_model                  # من التذ
 ./scripts/backup.sh
 ```
 
-الشرح الكامل في `docs/`.
+الشرح الكامل في `../docs/`.

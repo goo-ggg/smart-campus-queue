@@ -18,7 +18,6 @@ import tempfile
 
 import numpy as np
 
-from ..config import settings
 from .text import norm
 
 AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
@@ -217,13 +216,13 @@ def _nid_candidates(g, data):
     return sorted(out, key=lambda r: -r[1])
 
 
-def verify_nid(text: str, g, data, nid_hash: str, max_unsure: int = 6) -> dict:
+def verify_nid(text: str, g, data, is_owner, max_unsure: int = 6) -> dict:
     """هل الرقم القومي في المستند يخص هذا الطالب؟ المقارنة ببصمة الرقم فقط (hash)،
-    مع تجربة البديل الثاني للأرقام غير المؤكدة. لا يُخزَّن الرقم المقروء."""
-    from ..models import hash_nid
+    مع تجربة البديل الثاني للأرقام غير المؤكدة. لا يُخزَّن الرقم المقروء.
+    is_owner(رقم) → True لو الرقم يخص الطالب (الباك إند يقارنه ببصمة الطالب hash)."""
     t = text.translate(AR_DIGITS)
     direct = [re.sub(r"\s", "", m) for m in re.findall(r"(?<!\d)([23](?:\s?\d){13})(?!\d)", t)]
-    if any(hash_nid(d) == nid_hash for d in direct if valid_nid(d)):
+    if any(is_owner(d) for d in direct if valid_nid(d)):
         return {"status": "match"}
     cands = _nid_candidates(g, data)
     for s, _, P in cands:
@@ -233,7 +232,7 @@ def verify_nid(text: str, g, data, nid_hash: str, max_unsure: int = 6) -> dict:
             c = list(s)
             for i, v in zip(order, combo):
                 c[i] = str(v)
-            if hash_nid("".join(c)) == nid_hash:
+            if is_owner("".join(c)):
                 return {"status": "match"}
     found = [d for d in direct if valid_nid(d)] + [c[0] for c in cands]
     if found:
@@ -281,14 +280,15 @@ def _pdf_text_or_image(data: bytes):
     return None, None
 
 
-def analyze(data: bytes, content_type: str, expected: str | None = None, nid_hash: str | None = None,
-            fee: float | None = None) -> dict:
+def analyze(data: bytes, content_type: str, expected: str | None = None, is_owner=None,
+            fee: float | None = None, tessdata_dir: str | None = None) -> dict:
     """يقرأ المستند ويرجع نتيجة مختصرة تُحفظ مع المستند وتظهر للموظف."""
     if not available():
         return {"available": False}
     import cv2
     import pytesseract
-    cfg = "--oem 1 --psm 3" + (f" --tessdata-dir {settings.tessdata_dir}" if settings.tessdata_dir else "")
+    tessdata_dir = tessdata_dir or os.environ.get("TESSDATA_DIR") or None
+    cfg = "--oem 1 --psm 3" + (f" --tessdata-dir {tessdata_dir}" if tessdata_dir else "")
     text, g, data_d, conf = None, None, None, None
     if content_type == "application/pdf":
         text, img_bytes = _pdf_text_or_image(data)
@@ -314,15 +314,14 @@ def analyze(data: bytes, content_type: str, expected: str | None = None, nid_has
         res["issues"].append("لم يُقرأ نص كافٍ من المستند (صورة غير واضحة أو مستند غير صحيح)")
     if expected and doc_type not in (expected, "other") and res["words"] >= 5:
         res["issues"].append("نوع المستند لا يبدو مطابقًا للمطلوب")
-    if nid_hash and (expected in ("national_id", "military") or doc_type in ("national_id", "military")):
+    if is_owner and (expected in ("national_id", "military") or doc_type in ("national_id", "military")):
         if g is None:  # PDF نصي
-            from ..models import hash_nid
             t = text.translate(AR_DIGITS)
             ds = [re.sub(r"\s", "", m) for m in re.findall(r"(?<!\d)([23](?:\s?\d){13})(?!\d)", t)]
-            res["national_id"] = ({"status": "match"} if any(hash_nid(d) == nid_hash for d in ds)
+            res["national_id"] = ({"status": "match"} if any(is_owner(d) for d in ds)
                                   else {"status": "mismatch" if ds else "unreadable"})
         else:
-            res["national_id"] = verify_nid(text, g, data_d, nid_hash)
+            res["national_id"] = verify_nid(text, g, data_d, is_owner)
         st = res["national_id"]["status"]
         if res["doc_type"] == "other" and st in ("match", "mismatch") and expected in (None, "national_id"):
             res["doc_type"] = "national_id"  # وُجد رقم قومي صالح من 14 خانة

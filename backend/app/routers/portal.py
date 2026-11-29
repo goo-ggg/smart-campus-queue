@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
-from ..ai.sentiment import analyze
+from ..ai_bridge import analyze_sentiment as analyze
 from ..audit import audit
 from ..config import settings
 from ..db import get_db
