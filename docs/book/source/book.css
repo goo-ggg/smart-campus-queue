@@ -1,0 +1,244 @@
+:root{
+  --p:#5B2EE6; --pd:#2A0E7A; --pl:#F4F0FF; --pm:#D8CCFF; --lime:#C6F432; --limed:#7DA600;
+  --ink:#1B1530; --mut:#6B6585; --line:#E6E0F7;
+}
+@page{
+  size:A4; margin:24mm 18mm 20mm 18mm;
+  @top-right{content:"منظومة الطابور الذكي لخدمات شؤون الطلاب"; font:600 8pt 'Cairo'; color:#8E86AA; vertical-align:bottom; padding-bottom:4mm}
+  @top-left{content:"Smart Campus Queue"; font:700 8pt 'Cairo'; color:#5B2EE6; vertical-align:bottom; padding-bottom:4mm}
+  @bottom-center{content:counter(page); font:700 9pt 'Cairo'; color:#fff; background:#5B2EE6; border-radius:50%;
+                 width:9mm; height:9mm; margin-bottom:6mm}
+}
+@page full{margin:0; @top-right{content:none} @top-left{content:none} @bottom-center{content:none}}
+@page plain{@top-right{content:none} @top-left{content:none}}
+
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+body{margin:0; font-family:'IBM Plex Sans Arabic','Cairo',sans-serif; font-size:10.6pt; line-height:1.9; color:var(--ink);
+     background:#fff; text-align:justify}
+.mk{font-size:1.5px; color:#fdfdfd; position:absolute; line-height:1}
+b{color:var(--pd)}
+p{margin:0 0 3.2mm}
+
+/* صفحات */
+.page{break-after:page; break-before:page; position:relative}
+.flow{break-before:page}
+.full{page:full; width:210mm; height:297mm; break-after:page; break-before:page; position:relative; overflow:hidden}
+.center-page,.prose-page,.basmala,.toc{page:plain}
+
+.pg-title{font:900 26pt 'Cairo'; color:var(--pd); text-align:center; margin:4mm 0 9mm; position:relative}
+.pg-title::after{content:""; display:block; width:28mm; height:2.2mm; border-radius:2mm; margin:3mm auto 0;
+  background:linear-gradient(90deg,var(--lime) 0 35%,var(--p) 35%)}
+.pg-title.en{font-size:20pt; margin-top:10mm}
+
+/* الغلاف */
+.cover{background:radial-gradient(120% 80% at 100% 0%,#7B4DFF 0%,#4A1FD0 40%,#2A0E7A 100%); color:#fff; padding:20mm 18mm}
+.cv-shape{position:absolute; border-radius:50%}
+.cv-shape.s1{width:150mm; height:150mm; left:-60mm; bottom:-40mm; background:radial-gradient(circle,#C6F43233 0,#C6F43200 70%)}
+.cv-shape.s2{width:90mm; height:90mm; right:-30mm; top:70mm; border:1.2mm solid #ffffff14}
+.cv-dots{position:absolute; inset:0; background-image:radial-gradient(#ffffff1a 1px,transparent 1.4px); background-size:7mm 7mm;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 60%)}
+.cv-top{position:relative; display:flex; justify-content:space-between; align-items:center}
+.cv-inst{font:700 13pt/1.7 'Cairo'}
+.cv-inst div:first-child{font-size:16pt; font-weight:900}
+.cv-inst div:last-child{color:var(--lime)}
+.cv-logo svg{width:26mm; height:26mm; filter:drop-shadow(0 3mm 6mm #0004)}
+.cv-logo.big svg{width:40mm; height:40mm}
+.cv-mid{position:relative; margin-top:24mm}
+.cv-tag{display:inline-block; font:700 10pt 'Cairo'; background:var(--lime); color:var(--pd); padding:1mm 5mm; border-radius:10mm}
+.cover h1{font:900 34pt/1.35 'Cairo'; margin:6mm 0 3mm; text-align:right}
+.cv-en{font:800 24pt 'Cairo'; color:var(--lime); direction:ltr; text-align:right}
+.cv-en2{font:500 11.5pt 'Cairo'; color:#E5DEFF; direction:ltr; text-align:right; margin-top:1mm}
+.cv-ticket{display:flex; gap:0; margin-top:10mm; width:112mm; border-radius:6mm; overflow:hidden; box-shadow:0 5mm 12mm #0005}
+.cv-ticket>div{background:#fff; color:var(--pd); padding:4mm 6mm; flex:1}
+.cv-ticket small{display:block; font:600 8pt 'Cairo'; color:var(--mut)}
+.cv-ticket b{font:900 22pt 'Cairo'; color:var(--p); direction:ltr; display:block; text-align:right}
+.cv-ticket .tk-side{flex:.8; background:var(--lime); border-right:1mm dashed #fff}
+.cv-ticket .tk-side b{font-size:15pt; color:var(--pd)}
+.cv-people{position:absolute; left:18mm; right:18mm; bottom:30mm; display:flex; gap:8mm}
+.cv-block{flex:1; background:#ffffff12; border:.3mm solid #ffffff30; border-radius:5mm; padding:5mm 6mm}
+.cv-block:first-child{flex:1.35}
+.cv-lbl{font:800 11pt 'Cairo'; color:var(--lime); margin-bottom:2mm}
+.cv-block .nm{font:600 10.5pt/1.9 'Cairo'}
+.lead{font:700 7.5pt 'Cairo'; background:var(--lime); color:var(--pd); border-radius:4mm; padding:0 2mm; margin-right:2mm}
+.cv-year{position:absolute; bottom:14mm; left:0; right:0; text-align:center; font:700 11pt 'Cairo'; color:#E5DEFF; letter-spacing:.3mm}
+
+/* فريق العمل */
+.team{display:flex; flex-wrap:wrap; justify-content:center; gap:7mm; margin-top:16mm}
+.tm{width:52mm; text-align:center; padding:7mm 4mm 6mm; border:.4mm solid var(--line); border-radius:6mm; background:#fff;
+    box-shadow:0 2mm 6mm #2A0E7A12}
+.tm.leader{width:70mm; border-color:var(--p); background:linear-gradient(180deg,var(--pl),#fff)}
+.tm:first-child{order:-1}
+.av{width:24mm; height:24mm; margin:0 auto 4mm; border-radius:50%; background:var(--pl); border:.8mm solid var(--pm);
+    display:flex; align-items:center; justify-content:center; font:900 18pt 'Cairo'; color:var(--p); position:relative}
+.leader .av{width:30mm; height:30mm; background:var(--p); border-color:var(--lime)}
+.leader .av svg{position:absolute; inset:4mm; width:auto; height:auto}
+.leader .av span{display:none}
+.tm-n{font:800 12pt/1.6 'Cairo'; color:var(--pd); min-height:12mm; border-bottom:.4mm dotted var(--pm); padding-bottom:2mm}
+.tm-r{font-size:9pt; color:var(--mut)}
+.tm-b{display:inline-block; margin-top:2mm; font:700 8.5pt 'Cairo'; background:var(--lime); color:var(--pd); padding:0 4mm; border-radius:4mm}
+
+/* البسملة */
+.basmala{text-align:center; padding-top:55mm}
+.bs-1{font:700 30pt 'Amiri'; color:var(--pd)}
+.bs-orn{font-size:22pt; color:var(--p); margin:10mm 0}
+.bs-2{font:700 34pt/1.8 'Amiri'; color:var(--p); border-top:.4mm solid var(--pm); border-bottom:.4mm solid var(--pm); padding:8mm 0; margin:0 22mm}
+.bs-3{font:400 13pt 'Amiri'; color:var(--mut); margin-top:7mm}
+
+/* نصوص */
+.prose{font-size:12.5pt; line-height:2.25; padding:0 8mm}
+.prose p{margin-bottom:5mm}
+.prose.en{font-family:'IBM Plex Sans Arabic',sans-serif; font-size:10.5pt; line-height:1.8; text-align:justify}
+.sig{margin-top:12mm; text-align:left; font:700 12pt/2 'Cairo'; color:var(--pd)}
+.kw{margin-top:8mm; padding:4mm 6mm; background:var(--pl); border-radius:4mm; font-size:10pt}
+
+/* الفهرس */
+.toc-r{display:flex; align-items:baseline; gap:2mm; padding:1.4mm 0}
+.toc-r.l1{font:800 12.5pt 'Cairo'; color:#fff; background:var(--p); padding:2mm 4mm; border-radius:3mm; margin-top:4mm}
+.toc-r.l1 .toc-d{border-color:#ffffff66}
+.toc-r.l2{padding-right:6mm; font-size:10.5pt}
+.toc-r.l3{font-size:9.5pt; padding:.8mm 0}
+.toc-d{flex:1; border-bottom:.4mm dotted #B7ACDF; transform:translateY(-1mm)}
+.toc-p{font:700 10pt 'Cairo'; min-width:8mm; text-align:left}
+
+/* غلاف الفصل */
+.chapter{background:#fff}
+.ch-bg{position:absolute; inset:0; background:linear-gradient(160deg,#6A3BFF 0%,#4A1FD0 45%,#2A0E7A 100%);
+  clip-path:polygon(0 0,100% 0,100% 62%,0 78%)}
+.ch-bg::after{content:""; position:absolute; inset:0; background-image:radial-gradient(#ffffff20 1px,transparent 1.4px); background-size:8mm 8mm}
+.ch-num{position:absolute; top:22mm; left:16mm; font:900 120pt/1 'Cairo'; color:transparent; -webkit-text-stroke:.7mm #ffffff55}
+.ch-icon{position:absolute; top:30mm; right:20mm; width:28mm; height:28mm; border-radius:7mm; background:var(--lime); color:var(--pd);
+  padding:5mm; box-shadow:0 4mm 10mm #0004}
+.ch-icon svg{width:100%; height:100%}
+.ch-body{position:absolute; top:88mm; right:20mm; left:20mm; color:#fff}
+.ch-k{font:800 14pt 'Cairo'; color:var(--lime)}
+.chapter h1{font:900 34pt/1.3 'Cairo'; margin:2mm 0 3mm}
+.ch-sub{font:500 13pt 'Cairo'; color:#E5DEFF}
+.ch-list{position:absolute; top:105mm; right:0; left:0; list-style:none; padding:0; margin:0;
+  display:grid; grid-template-columns:1fr 1fr; gap:3mm 8mm; color:var(--ink)}
+.ch-list li{font:700 11pt 'Cairo'; padding:3mm 5mm; border-right:1.5mm solid var(--p); background:var(--pl); border-radius:2mm}
+.ch-foot{position:absolute; bottom:14mm; left:20mm; right:20mm; display:flex; justify-content:space-between;
+  font:700 9pt 'Cairo'; color:var(--mut); border-top:.4mm solid var(--line); padding-top:3mm}
+
+/* عناوين */
+h2{font:900 17pt/1.5 'Cairo'; color:var(--pd); margin:9mm 0 4mm; padding:0 0 2mm; border-bottom:.5mm solid var(--line);
+   position:relative; break-after:avoid; counter-increment:sec}
+h2::before{content:""; display:inline-block; width:3mm; height:7mm; background:var(--lime); border-radius:1mm;
+   margin-left:3mm; vertical-align:-1mm; box-shadow:2mm 0 0 var(--p)}
+h3{font:800 13pt 'Cairo'; color:var(--p); margin:6mm 0 2mm; break-after:avoid}
+p.lead{font-size:11.5pt; background:var(--pl); padding:4mm 6mm; border-radius:4mm; border-right:1.5mm solid var(--p)}
+
+/* صفحة العنوان */
+.title-page{text-align:center}
+.title-page h2{text-align:right}
+.tp-ill{margin:18mm auto 10mm; width:52mm}
+.tp-ill svg{width:52mm; height:52mm; filter:drop-shadow(0 5mm 10mm #5B2EE640)}
+.tp-ar{font:900 26pt/1.5 'Cairo'; color:var(--pd)}
+.tp-en{font:800 17pt 'Cairo'; color:var(--p); margin-top:3mm}
+.tp-en span{font:500 11pt 'Cairo'; color:var(--mut)}
+
+/* قوائم وبطاقات */
+ul.ticks{list-style:none; padding:0}
+ul.ticks li{position:relative; padding-right:8mm; margin-bottom:2.5mm}
+ul.ticks li::before{content:"✓"; position:absolute; right:0; top:.3mm; width:5mm; height:5mm; border-radius:50%;
+  background:var(--lime); color:var(--pd); font:900 8pt/5mm 'Cairo'; text-align:center}
+ol.goals{counter-reset:g; list-style:none; padding:0}
+ol.goals li{counter-increment:g; position:relative; padding:2.5mm 12mm 2.5mm 3mm; margin-bottom:2.5mm; background:var(--pl); border-radius:3mm}
+ol.goals li::before{content:counter(g); position:absolute; right:2.5mm; top:2.2mm; width:7mm; height:7mm; border-radius:50%;
+  background:var(--p); color:#fff; font:800 10pt/7mm 'Cairo'; text-align:center}
+.cards{display:grid; gap:4mm; margin:4mm 0 5mm}
+.cards.c2{grid-template-columns:1fr 1fr}
+.card{border:.4mm solid var(--line); border-radius:4mm; padding:3.5mm 4.5mm; background:#fff; break-inside:avoid;
+  border-top:1.4mm solid var(--p)}
+.card:nth-child(4n+2),.card:nth-child(4n+3){border-top-color:var(--lime)}
+.card-t{font:800 11.5pt 'Cairo'; color:var(--pd); margin-bottom:1mm}
+.card-b{font-size:10pt; line-height:1.8}
+.chips{display:flex; flex-wrap:wrap; justify-content:center; gap:2.5mm; margin-top:12mm}
+.chips span{font:700 9.5pt 'Cairo'; padding:1.5mm 5mm; border-radius:6mm; background:var(--pl); color:var(--p); border:.3mm solid var(--pm)}
+.chips span:nth-child(3n){background:var(--lime); color:var(--pd); border-color:var(--lime)}
+.callout{border-radius:4mm; padding:4mm 6mm; margin:5mm 0; break-inside:avoid; background:var(--pl); border-right:1.8mm solid var(--p)}
+.callout.lime{background:#F4FCE0; border-color:var(--limed)}
+.callout.warn{background:#FFF7E6; border-color:#E0A100}
+.co-t{font:800 11.5pt 'Cairo'; color:var(--pd); margin-bottom:1mm}
+
+/* جداول */
+table{width:100%; border-collapse:separate; border-spacing:0; margin:4mm 0 6mm; font-size:9.8pt; line-height:1.7;
+  border:.4mm solid var(--line); border-radius:3mm; overflow:hidden}
+caption{caption-side:bottom; font:700 9pt 'Cairo'; color:var(--mut); padding-top:2mm}
+th{background:var(--p); color:#fff; font:800 10pt 'Cairo'; padding:2.5mm 3mm; text-align:right}
+td{padding:2mm 3mm; border-top:.3mm solid var(--line); vertical-align:top}
+tbody tr:nth-child(even) td{background:#FAF8FF}
+table.small{font-size:9pt}
+table.cmp td:not(:first-child),table.cmp th:not(:first-child){text-align:center}
+table.cmp td:last-child{background:#F4FCE0 !important; font-weight:700}
+tr{break-inside:avoid}
+.y{color:#2E9E44; font-weight:900; font-size:12pt}.n{color:#D23B3B; font-weight:900}.p{color:#B07A00; font:700 8.5pt 'Cairo'}
+
+/* تقنيات */
+.tech{display:flex; gap:5mm; align-items:flex-start; break-inside:avoid}
+.tech-logo{flex:none; width:20mm; height:20mm; border-radius:5mm; display:flex; align-items:center; justify-content:center;
+  font:900 15pt 'Cairo'; color:#fff; background:var(--p)}
+.tech-logo.py{background:linear-gradient(135deg,#3776AB,#2A5C8A)}
+.tech-logo.pg{background:linear-gradient(135deg,#336791,#1E3F5E)}
+.tech-logo.fa{background:linear-gradient(135deg,#05998B,#04756A); font-size:20pt}
+
+/* أشكال */
+figure{margin:5mm 0 7mm; text-align:center; break-inside:avoid}
+figcaption{font:600 9pt 'Cairo'; color:var(--mut); margin-top:2.5mm}
+.shot{display:inline-block; padding:2.5mm; background:var(--pl); border-radius:4mm; border:.3mm solid var(--line)}
+.shot img{max-width:100%; display:block; border-radius:2mm; box-shadow:0 2mm 6mm #2A0E7A22}
+.dg{width:100%; height:auto; font-family:'Cairo'}
+.sv1{font:700 12px 'Cairo'; text-anchor:middle; fill:#1B1530}
+.sv2{font:600 10px 'Cairo'; text-anchor:middle; fill:#6B6585}
+.sv3{font:600 9px 'JetBrains Mono'; text-anchor:middle}
+.svh{font:800 13px 'Cairo'; text-anchor:middle; fill:#5B2EE6}
+.svn{font:900 15px 'Cairo'; text-anchor:middle}
+.sve{font:700 11px 'JetBrains Mono'; text-anchor:middle; fill:#fff}
+.svc{font:500 10px 'JetBrains Mono'; fill:#1B1530}
+.arr{stroke:#5B2EE6; stroke-width:1.6; fill:none; marker-end:url(#ah)}
+.fo{font:700 10px/1.5 'Cairo'; text-align:center; color:#1B1530}
+
+/* أكواد */
+.listing{border:.4mm solid #2E2357; border-radius:4mm; overflow:hidden; margin:5mm 0 7mm; background:#16112B}
+.lst-h{display:flex; gap:3mm; align-items:center; background:#2A0E7A; color:#fff; padding:2mm 4mm; font:700 10pt 'Cairo'}
+.lst-n{background:var(--lime); color:var(--pd); border-radius:3mm; padding:0 3mm; font-size:9pt}
+.lst-f{margin-right:auto; font:500 8pt 'JetBrains Mono'; color:#C9BEFF}
+.listing pre{margin:0; padding:3.5mm 4.5mm; font:400 7.6pt/1.55 'JetBrains Mono','IBM Plex Sans Arabic'; color:#EDE9FF;
+  white-space:pre-wrap; text-align:left; background:#16112B !important}
+.lst-x{background:var(--pl); color:var(--ink); padding:3mm 5mm; font-size:9.8pt; border-top:.4mm solid #2E2357}
+
+/* أعمال مشابهة */
+.rel{border:.4mm solid var(--line); border-radius:4mm; padding:3.5mm 5mm; margin-bottom:4mm; break-inside:avoid; background:#fff}
+.rel-t{font:800 12pt 'Cairo'; color:#fff; background:var(--p); display:inline-block; padding:.5mm 4mm; border-radius:2.5mm; margin-bottom:2mm}
+.rel p{margin-bottom:1.2mm; font-size:10pt}
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:4mm; margin:4mm 0 7mm}
+.stats div{background:linear-gradient(160deg,#6A3BFF,#2A0E7A); color:#fff; border-radius:4mm; padding:4mm; text-align:center}
+.stats b{display:block; font:900 24pt/1.2 'Cairo'; color:var(--lime)}
+.stats span{font:600 9.5pt 'Cairo'}
+.refs{font:400 9pt/1.8 'IBM Plex Sans Arabic'; text-align:left; padding-left:6mm}
+.refs li{margin-bottom:1.5mm; word-break:break-all}
+.ep{font:500 8pt 'JetBrains Mono'; background:var(--pl); color:var(--p); padding:0 2mm; border-radius:1.5mm; white-space:nowrap}
+
+/* مكان جزء الواجهات */
+.placeholder{margin-top:20mm; border:.8mm dashed var(--pm); border-radius:6mm; padding:20mm 12mm; text-align:center; background:#FCFBFF}
+.ph-i{font-size:30pt; color:var(--p)}
+.ph-t{font:800 15pt 'Cairo'; color:var(--pd); margin:3mm 0}
+.placeholder p{text-align:center; color:var(--mut)}
+
+/* الغلاف الخلفي */
+.backcover{background:radial-gradient(120% 80% at 0% 100%,#7B4DFF 0%,#4A1FD0 40%,#2A0E7A 100%); color:#fff}
+.bc-in{position:absolute; top:50%; left:0; right:0; transform:translateY(-50%); text-align:center}
+.bc-in .cv-logo{display:inline-block}
+.bc-t{font:900 30pt 'Cairo'; margin-top:6mm}
+.bc-s{font:700 15pt 'Cairo'; color:var(--lime); margin-top:2mm}
+.bc-f{font:600 11pt 'Cairo'; color:#E5DEFF; margin-top:14mm}
+/* إصلاحات التخطيط */
+.abstract .prose{font-size:10.6pt; line-height:1.95; padding:0 2mm}
+.abstract .prose.en{font-size:9.6pt; line-height:1.7}
+.abstract .pg-title{margin-bottom:5mm}
+.abstract .pg-title.en{margin-top:5mm}
+table.cmp{break-inside:avoid}
+.listing{break-inside:auto}
+.listing pre{orphans:6; widows:6}
+.lst-h,.lst-x{break-inside:avoid}
+.lst-h{break-after:avoid}

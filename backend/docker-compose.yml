@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: scq, POSTGRES_PASSWORD: scq, POSTGRES_DB: scq}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scq"]
+      interval: 5s
+      retries: 10
+    ports: ["5432:5432"]
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://scq:scq@db:5432/scq
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["8000:8000"]
+    volumes: [uploads:/app/uploads, models:/app/ml_models, ./data:/app/data:ro]
+volumes:
+  pgdata:
+  uploads:
+  models:

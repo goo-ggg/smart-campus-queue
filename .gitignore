@@ -1,0 +1,14 @@
+# بيانات شخصية وأسرار — لا تُرفع أبدًا
+*.xlsx
+*.csv
+.env
+*.db
+backend/data/*
+!backend/data/.gitkeep
+backend/uploads/
+backend/ml_models/
+backend/backups/
+__pycache__/
+.pytest_cache/
+.venv/
+docs/book/source/book.html
