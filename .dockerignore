@@ -1,9 +1,12 @@
+**/bin
+**/obj
 **/.venv
 **/__pycache__
-**/.pytest_cache
+**/*.xlsx
+**/*.db
+.env
 backend/data
 backend/uploads
-backend/backups
-backend/.env
 docs
+**/.pytest_cache
 .git

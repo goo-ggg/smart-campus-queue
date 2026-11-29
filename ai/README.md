@@ -1,7 +1,8 @@
 # scq_ai — الذكاء الاصطناعي لمنظومة الطابور الذكي
 
-باكدج Python **مستقلة** عن الباك إند: لا تعرف قاعدة البيانات ولا FastAPI. كل دالة تستقبل بيانات بسيطة وترجع نتيجة،
-والباك إند يستخدمها عبر ملف واحد: `backend/app/ai_bridge.py`.
+باكدج Python **مستقلة** عن الباك إند: لا تعرف قاعدة البيانات. كل دالة تستقبل بيانات بسيطة وترجع نتيجة.
+الباك إند (C#) يناديها عبر HTTP من خلال خدمة صغيرة `service/main.py` (منفذ 8001)، والطرف الآخر في C# هو
+`backend/src/Scq.Api/Services/AiClient.cs`. لو الخدمة متوقفة الباك إند يكمل بقواعد بسيطة بدلها.
 
 | الملف | المكوّن | المدخلات ← المخرجات |
 |---|---|---|
@@ -22,6 +23,20 @@ pip install -e ".[test]"
 sudo apt install tesseract-ocr tesseract-ocr-ara poppler-utils   # لقراءة المستندات
 pytest -q
 ```
+
+## تشغيل الخدمة (للباك إند)
+```bash
+pip install -e ".[service]"
+uvicorn service.main:app --port 8001        # http://localhost:8001/docs
+```
+
+| المسار | المكوّن |
+|---|---|
+| `POST /wait/predict` ، `POST /wait/train` | AI-1 |
+| `POST /forecast` | AI-2 |
+| `POST /assistant` | AI-3 |
+| `POST /documents/analyze` | AI-4 + AI-6 (يرجع أرقامًا مرشحة يقارنها C# بالبصمة ثم يحذفها) |
+| `POST /sentiment` | AI-5 |
 
 ## السكربتات
 ```bash

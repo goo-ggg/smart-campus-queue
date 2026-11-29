@@ -17,3 +17,9 @@ docs/phases/source/img/
 docs/book/source/book.pdf
 ai/data/
 *.egg-info/
+# C#
+bin/
+obj/
+*.user
+.vs/
+backend/src/Scq.Api/uploads/

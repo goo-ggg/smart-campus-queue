@@ -1,9 +1,0 @@
-data/*
-!data/.gitkeep
-.env
-__pycache__/
-.venv/
-uploads/
-ml_models/
-backups/
-*.db
