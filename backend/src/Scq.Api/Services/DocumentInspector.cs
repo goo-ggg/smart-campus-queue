@@ -14,7 +14,9 @@ public class DocumentInspector(IAiClient ai, SecurityService sec, IOptions<ScqOp
 
     public async Task<JsonObject> Inspect(byte[] data, string contentType, string? requiredDocName, Student student, double fee)
     {
-        var r = await ai.AnalyzeDocument(data, contentType, requiredDocName, fee, checkNid: true, runOcr: opt.Value.EnableOcr);
+        // مستند لشخص آخر (بطاقة ولي الأمر): لا نقارن الرقم القومي ببيانات الطالب
+        var own = requiredDocName == null || !ArabicText.Norm(requiredDocName).Contains(ArabicText.Norm("ولي الأمر"));
+        var r = await ai.AnalyzeDocument(data, contentType, requiredDocName, fee, checkNid: own, runOcr: opt.Value.EnableOcr);
         if (r == null)
             return new JsonObject { ["ok"] = true, ["issues"] = new JsonArray(), ["ai_unavailable"] = true };
         var quality = r["quality"]?.DeepClone() as JsonObject ?? new JsonObject();
@@ -35,6 +37,7 @@ public class DocumentInspector(IAiClient ai, SecurityService sec, IOptions<ScqOp
                     ocr["national_id"] = new JsonObject { ["status"] = "mismatch", ["read_last4"] = candidates[0][^4..] };
                 ocr["issues"] = new JsonArray(issues.Select(i => (JsonNode)JsonValue.Create(i)!).ToArray());
             }
+            if (!own) ocr.Remove("national_id");
             ocr.Remove("nid_candidates");   // لا نخزّن أي رقم قومي مقروء
             quality["ocr"] = ocr.DeepClone();
         }

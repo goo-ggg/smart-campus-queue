@@ -73,6 +73,8 @@ def do_forecast(b: ForecastIn):
 class DocItem(BaseModel):
     name: str
     is_mandatory: bool = True
+    requirement: str | None = None   # mandatory | conditional | optional
+    method: str = "upload"           # upload | data | system | approval
 
 
 class ServiceItem(BaseModel):

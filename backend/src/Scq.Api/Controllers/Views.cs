@@ -61,6 +61,21 @@ public class Views(AppDbContext db, QueueService queue, IOptions<ScqOptions> opt
             position = t.Status == TicketStatus.Waiting ? queue.Position(t) : (int?)null };
         return new(r.Id, r.ServiceId, r.Service.Name, Json.Snake(r.Status), r.Note, r.StaffNote, r.CreatedAt, r.UpdatedAt,
             r.Documents.OrderBy(d => d.Id).Select(DocumentOut.From).ToList(), MissingDocs(r), r.Service.Fee, r.PaymentStatus, r.PaymentRef, ticket,
-            staff ? r.Student.FullName : null, staff ? r.Student.Code : null, staff ? r.Student.AcademicYear : null);
+            staff ? r.Student.FullName : null, staff ? r.Student.Code : null, staff ? r.Student.AcademicYear : null,
+            r.Fields ?? new(), PendingSteps(r));
+    }
+
+    /// <summary>ما يراجعه الموظف غير المستندات الإلزامية: اعتمادات إلكترونية ومستندات مشروطة لم تُرفع.</summary>
+    public static List<string> PendingSteps(ServiceRequest r)
+    {
+        var uploaded = r.Documents.Where(d => d.Status != DocStatus.Rejected).Select(d => d.RequiredDocumentId).ToHashSet();
+        var steps = new List<string>();
+        foreach (var rd in r.Service.RequiredDocuments.OrderBy(x => x.Id))
+        {
+            if (rd.Method == DocRules.Approval) steps.Add($"اعتماد: {rd.Name}");
+            else if (rd.Method == DocRules.Upload && rd.Requirement == DocRules.Conditional && !uploaded.Contains(rd.Id))
+                steps.Add($"مشروط: {rd.Name}" + (rd.Note != "" ? $" ({rd.Note})" : ""));
+        }
+        return steps;
     }
 }

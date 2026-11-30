@@ -113,6 +113,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         m.Entity<Service>().Property(x => x.Conditions).HasConversion(c2, k2);
         var (c3, k3) = Json<Dictionary<string, bool>>();
         m.Entity<User>().Property(x => x.Prefs).HasConversion(c3, k3);
+        var (c4, k4) = Json<Dictionary<string, string>>();
+        m.Entity<ServiceRequest>().Property(x => x.Fields).HasConversion(c4, k4);
 
         // أسماء الأعمدة snake_case مثل نسخة Python (full_name, nid_hash ...)
         foreach (var e in m.Model.GetEntityTypes())

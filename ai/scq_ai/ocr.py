@@ -342,12 +342,14 @@ def analyze(data: bytes, content_type: str, expected: str | None = None, is_owne
 def expected_kind(required_doc_name: str | None) -> str | None:
     """نوع المستند المتوقع من اسمه في الكتالوج."""
     n = norm(required_doc_name or "")
+    if "جند" in n or "تجنيد" in n:          # «بطاقة ٦ جند» قبل «بطاقة»
+        return "military"
+    if any(k in n for k in ("علاجيه", "تامين", "كارنيه")):   # بطاقات غير بطاقة الرقم القومي
+        return None
     if any(k in n for k in ("بطاقه", "الرقم القومي", "قومي", "جواز")):
         return "national_id"
     if any(k in n for k in ("ايصال", "سداد")):
         return "receipt"
-    if "جند" in n or "تجنيد" in n:
-        return "military"
     if any(k in n for k in ("شهاده", "بيان", "اثبات القيد")):
         return "certificate"
     return None

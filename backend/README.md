@@ -47,15 +47,15 @@ dotnet run
 dotnet run -- cmd:migrate
 dotnet run -- cmd:import-students ../../data/year1.xlsx 1     # لكل فرقة
 dotnet run -- cmd:import-staff ../../data/staff.xlsx
-dotnet run -- cmd:seed-catalog                                # الأقسام والخدمات والشبابيك
+dotnet run -- cmd:seed-catalog                                # 6 أقسام و36 خدمة من دليل المستندات + الشبابيك
 dotnet run -- cmd:seed-fake-staff 12                          # موظفون وهميون للتجربة (كود محافظة 99)
 dotnet run -- cmd:train-wait-model                            # تدريب موديل الانتظار (خدمة Python)
 ```
 
 ## الاختبارات
 ```bash
-dotnet test                                                   # 46 اختبار + 7 تكامل تتخطى
-SCQ_TEST_AI_URL=http://localhost:8001 dotnet test             # الـ 53 مع خدمة Python الحقيقية
+dotnet test                                                   # 49 اختبار + 7 تكامل تتخطى
+SCQ_TEST_AI_URL=http://localhost:8001 dotnet test             # الـ 56 مع خدمة Python الحقيقية
 ```
 | الملف | يغطي |
 |---|---|
@@ -63,4 +63,5 @@ SCQ_TEST_AI_URL=http://localhost:8001 dotnet test             # الـ 53 مع �
 | `QueueTests.cs` | الترقيم، الأولوية، الغياب، المهلة، التحويل، الكشك، QR، WebSocket |
 | `AdminRequestsTests.cs` | إدارة الكتالوج، استيراد Excel، الطلبات والمستندات، التقارير، عمل النظام بدون خدمة AI |
 | `ScreensTests.cs` | مطابقة الشاشات S01–S20 (`docs/SCREENS-MATRIX.md`) |
+| `DocumentGuideTests.cs` | كتالوج دليل المستندات (36 خدمة)، البيانات داخل الطلب، المستندات المشروطة والاعتمادات |
 | `AiIntegrationTests.cs` | C# ↔ Python: المساعد، المشاعر، توقع الزحام، جودة الصورة، OCR البطاقة والإيصال |

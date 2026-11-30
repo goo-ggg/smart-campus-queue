@@ -80,8 +80,21 @@ public class ProfileUpdateIn : IValidatableObject
 }
 
 // ------------------------------------------------------------ الكتالوج والإدارة
-public record RequiredDocIn([Required] string Name, bool IsMandatory = true);
-public record RequiredDocOut(int Id, string Name, bool IsMandatory);
+public record RequiredDocIn([Required, MaxLength(200)] string Name, bool IsMandatory = true,
+    [RegularExpression("^(mandatory|conditional|optional)$", ErrorMessage = "درجة الإلزام: mandatory أو conditional أو optional")] string? Requirement = null,
+    [RegularExpression("^(upload|data|system|approval)$", ErrorMessage = "طريقة التقديم: upload أو data أو system أو approval")] string Method = "upload",
+    [MaxLength(300)] string Note = "")
+{
+    public RequiredDocument ToEntity()
+    {
+        var req = Requirement ?? (IsMandatory ? DocRules.Mandatory : DocRules.Optional);
+        return new RequiredDocument { Name = Name.Trim(), Requirement = req, Method = Method, Note = Note.Trim(), IsMandatory = DocRules.MustUpload(req, Method) };
+    }
+}
+public record RequiredDocOut(int Id, string Name, bool IsMandatory, string Requirement, string Method, string Note)
+{
+    public static RequiredDocOut From(RequiredDocument d) => new(d.Id, d.Name, d.IsMandatory, d.Requirement, d.Method, d.Note);
+}
 
 public class DepartmentIn
 {
@@ -117,7 +130,7 @@ public record ServiceOut(int Id, int DepartmentId, string Name, string Descripti
     string Category, double Fee, string PaymentNote, List<Condition>? Conditions, bool IsActive, List<RequiredDocOut> RequiredDocuments)
 {
     public static ServiceOut From(Service s) => new(s.Id, s.DepartmentId, s.Name, s.Description, s.Prefix, s.AvgMinutes, s.DailyLimit,
-        s.Category, s.Fee, s.PaymentNote, s.Conditions, s.IsActive, s.RequiredDocuments.Select(d => new RequiredDocOut(d.Id, d.Name, d.IsMandatory)).ToList());
+        s.Category, s.Fee, s.PaymentNote, s.Conditions, s.IsActive, s.RequiredDocuments.Select(RequiredDocOut.From).ToList());
 }
 
 public record CounterIn(int DepartmentId, [Required, MinLength(1), MaxLength(60)] string Name, List<int>? ServiceIds);
@@ -203,7 +216,7 @@ public class StaffTicketOut : TicketOut
 }
 
 // ------------------------------------------------------------ الطلبات
-public record RequestIn(int ServiceId, [MaxLength(1000)] string Note = "");
+public record RequestIn(int ServiceId, [MaxLength(1000)] string Note = "", Dictionary<string, string>? Fields = null);
 public record DocumentOut(int Id, int? RequiredDocumentId, string OriginalName, string ContentType, int Size, string Status,
     string? Reason, System.Text.Json.Nodes.JsonNode? Quality, DateTime UploadedAt)
 {
@@ -212,7 +225,7 @@ public record DocumentOut(int Id, int? RequiredDocumentId, string OriginalName, 
 }
 public record RequestOut(int Id, int ServiceId, string ServiceName, string Status, string Note, string StaffNote, DateTime CreatedAt,
     DateTime UpdatedAt, List<DocumentOut> Documents, List<string> MissingDocuments, double Fee, string PaymentStatus, string? PaymentRef,
-    object? Ticket, string? StudentName, string? StudentCode, int? AcademicYear);
+    object? Ticket, string? StudentName, string? StudentCode, int? AcademicYear, Dictionary<string, string>? Fields, List<string> PendingSteps);
 public record RequestStatusIn([Required] string Status, [MaxLength(1000)] string StaffNote = "");
 public record DocReviewIn([Required] string Status, [MaxLength(300)] string? Reason);
 public record PaymentIn([Required, RegularExpression("^(unpaid|paid_electronic|paid_cash|not_required)$", ErrorMessage = "حالة سداد غير صالحة")] string Status,

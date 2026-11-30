@@ -137,7 +137,7 @@ public class MiscController(AppDbContext db, QueueService queue, StatsService st
             services = svcs.Select(s => new
             {
                 id = s.Id, name = s.Name, description = s.Description, department = s.Department.Name, avg_minutes = s.AvgMinutes,
-                documents = s.RequiredDocuments.Select(d => new { name = d.Name, is_mandatory = d.IsMandatory }),
+                documents = s.RequiredDocuments.OrderBy(d => d.Id).Select(d => new { name = d.Name, is_mandatory = d.IsMandatory, requirement = d.Requirement, method = d.Method }),
             }),
             waits,
         });

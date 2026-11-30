@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Scq.Api.Data;
+using Scq.Api.Dtos;
 using Scq.Api.Services;
 
 namespace Scq.Api.Controllers;
@@ -22,7 +23,7 @@ public class CatalogController(AppDbContext db, QueueService queue, IAiClient ai
             ["conditions"] = (s.Conditions ?? new()).Select(c => c.Label).ToList(),
             ["counters"] = s.Counters.OrderBy(c => c.Id).Select(c => c.Name).ToList(),
             ["waiting"] = ahead, ["estimated_minutes"] = est.Minutes, ["estimated_range"] = est.Range, ["open_counters"] = est.OpenCounters,
-            ["required_documents"] = s.RequiredDocuments.Select(d => new { id = d.Id, name = d.Name, is_mandatory = d.IsMandatory }).ToList(),
+            ["required_documents"] = s.RequiredDocuments.OrderBy(d => d.Id).Select(RequiredDocOut.From).ToList(),
         };
     }
 

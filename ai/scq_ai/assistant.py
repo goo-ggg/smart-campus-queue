@@ -48,7 +48,9 @@ def answer(question: str, services: list[dict], wait_info=None) -> dict:
     if kind == "faq":
         return {"answer": obj[1], "confidence": round(conf, 2), "matched": {"type": "faq"}, "suggestions": []}
     s = obj
-    docs = "، ".join(d["name"] + ("" if d.get("is_mandatory", True) else " (اختياري)") for d in s["documents"])
+    label = {"conditional": " (عند الحاجة)", "optional": " (اختياري)"}
+    docs = "، ".join(d["name"] + label.get(d.get("requirement") or ("mandatory" if d.get("is_mandatory", True) else "optional"), "")
+                    + (" (يصدره النظام)" if d.get("method") == "system" else "") for d in s["documents"])
     text = f"خدمة «{s['name']}» تتبع {s['department']}. "
     text += f"المستندات المطلوبة: {docs}. " if docs else "لا تحتاج مستندات مسبقة. "
     text += f"متوسط مدة الخدمة {s['avg_minutes']} دقائق."

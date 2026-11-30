@@ -52,8 +52,17 @@ public class RequestsController(AppDbContext db, QueueService queue, Views views
         var s = Found(db.Services.Find(b.ServiceId), "الخدمة غير موجودة");
         if (!s.IsActive) throw new AppError(409, "الخدمة غير متاحة");
         QueueService.RequireEligible(Me.Student!, s);
+        // البيانات المطلوبة «داخل الطلب» (مثل الجهة الموجهة إليها الشهادة): الإلزامي منها لازم يتكتب
+        var fields = new Dictionary<string, string>();
+        foreach (var rd in s.RequiredDocuments.Where(d => d.Method == DocRules.Data).OrderBy(d => d.Id))
+        {
+            var v = b.Fields != null && b.Fields.TryGetValue(rd.Name, out var x) ? x.Trim() : "";
+            if (v.Length > 500) throw new AppError(422, $"«{rd.Name}» طويل جدًا");
+            if (v == "" && rd.Requirement == DocRules.Mandatory) throw new AppError(422, $"اكتب: {rd.Name}");
+            if (v != "") fields[rd.Name] = v;
+        }
         var r = new ServiceRequest { StudentId = Me.StudentId!.Value, Student = Me.Student!, ServiceId = s.Id, Service = s,
-            Note = b.Note.Trim(), PaymentStatus = s.Fee > 0 ? "unpaid" : "not_required" };
+            Note = b.Note.Trim(), Fields = fields, PaymentStatus = s.Fee > 0 ? "unpaid" : "not_required" };
         db.ServiceRequests.Add(r);
         db.SaveChanges();
         return StatusCode(201, views.Request(r));
@@ -76,6 +85,7 @@ public class RequestsController(AppDbContext db, QueueService queue, Views views
         {
             rd = db.RequiredDocuments.Find(required_document_id.Value);
             if (rd == null || rd.ServiceId != r.ServiceId) throw new AppError(422, "المستند المطلوب لا يخص هذه الخدمة");
+            if (rd.Method != DocRules.Upload) throw new AppError(422, rd.Method == DocRules.System ? "هذا المستند يصدره النظام، لا يُرفع" : "هذا البند لا يُرفع كملف");
         }
         var limit = opt.Value.MaxUploadMb * 1024L * 1024;
         if (file.Length > limit) throw new AppError(413, $"الحد الأقصى {opt.Value.MaxUploadMb}MB");

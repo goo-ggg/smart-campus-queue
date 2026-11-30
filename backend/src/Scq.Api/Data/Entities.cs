@@ -131,7 +131,21 @@ public class RequiredDocument
     public int Id { get; set; }
     public int ServiceId { get; set; }
     public string Name { get; set; } = "";
+    /// <summary>يجب رفعه قبل اعتماد الطلب (= إلزامي + طريقة التقديم «رفع»).</summary>
     public bool IsMandatory { get; set; } = true;
+    public string Requirement { get; set; } = DocRules.Mandatory;   // mandatory | conditional | optional
+    public string Method { get; set; } = DocRules.Upload;           // upload | data | system | approval
+    public string Note { get; set; } = "";                          // الشرط أو طريقة التقديم (مثل «رفع إذا طلبته الجهة»)
+}
+
+/// <summary>درجة الإلزام وطريقة التقديم (من «دليل مستندات خدمات الطالب»).</summary>
+public static class DocRules
+{
+    public const string Mandatory = "mandatory", Conditional = "conditional", Optional = "optional";
+    public const string Upload = "upload", Data = "data", System = "system", Approval = "approval";
+    public static readonly string[] Requirements = { Mandatory, Conditional, Optional };
+    public static readonly string[] Methods = { Upload, Data, System, Approval };
+    public static bool MustUpload(string requirement, string method) => requirement == Mandatory && method == Upload;
 }
 
 public class Counter
@@ -235,6 +249,7 @@ public class ServiceRequest
     public string Note { get; set; } = "";
     public string StaffNote { get; set; } = "";
     public string PaymentStatus { get; set; } = "unpaid"; // unpaid | paid_electronic | paid_cash | not_required
+    public Dictionary<string, string>? Fields { get; set; }   // البيانات المكتوبة داخل الطلب (مثل «الجهة الموجهة إليها»)
     public string? PaymentRef { get; set; }
     public DateTime CreatedAt { get; set; } = Clock.UtcNow;
     public DateTime UpdatedAt { get; set; } = Clock.UtcNow;

@@ -75,7 +75,7 @@ public class AdminController(AppDbContext db, Audit audit, Importer importer, Vi
         s.DailyLimit = b.DailyLimit; s.Category = b.Category; s.Fee = b.Fee; s.PaymentNote = b.PaymentNote; s.Conditions = b.Conditions;
         s.IsActive = b.IsActive;
         db.RequiredDocuments.RemoveRange(s.RequiredDocuments);
-        s.RequiredDocuments = b.RequiredDocuments.Select(d => new RequiredDocument { Name = d.Name, IsMandatory = d.IsMandatory }).ToList();
+        s.RequiredDocuments = b.RequiredDocuments.Select(d => d.ToEntity()).ToList();
     }
 
     [HttpPost("services")]
