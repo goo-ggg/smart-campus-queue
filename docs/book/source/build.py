@@ -11,12 +11,13 @@ from pathlib import Path
 
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
-from pygments.lexers import PythonLexer
+from pygments.lexers import PythonLexer, CSharpLexer
 
 import content as C
 
 ROOT = Path(__file__).parent
-REPO = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parents[2]  # جذر المشروع
+REPO = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parents[2]   # جذر المشروع
+sys.path.insert(0, str(ROOT))
 TEAM = json.loads((ROOT / "team.json").read_text(encoding="utf-8"))
 
 TOC: list[tuple[int, str, str]] = []   # (level, id, title)
@@ -113,10 +114,17 @@ FMT = Fmt(nowrap=True)
 
 def code(rel, name, title, explain):
     _n["code"] += 1
-    src = func_src(rel, name)
-    body = highlight(src, PythonLexer(), FMT)
+    if rel.endswith(".cs"):
+        from cs_common import extract
+        src = extract(rel, name)[0]
+        src = "\n".join(l[4:] if l.startswith("    ") else l for l in src.splitlines())
+        body = highlight(src, CSharpLexer(), FMT)
+    else:
+        src = func_src(rel, name)
+        body = highlight(src, PythonLexer(), FMT)
+    short = rel.replace("backend/src/Scq.Api/", "")
     return (f'<div class="listing"><div class="lst-h"><span class="lst-n">كود {_n["code"]}</span>'
-            f'<span class="lst-t">{title}</span><span class="lst-f" dir="ltr">{rel} → {name}()</span></div>'
+            f'<span class="lst-t">{title}</span><span class="lst-f" dir="ltr">{short} → {name}()</span></div>'
             f'<pre dir="ltr"><code>{body}</code></pre><div class="lst-x">{explain}</div></div>')
 
 
@@ -162,13 +170,13 @@ def svg_arch():
 {box(360, 34, 140, 56, "شاشة العرض", "صالة الانتظار")}{box(520, 34, 140, 56, "الكشك", "بدون موبايل")}
 {a(95, 90, 300, 140)}{a(265, 90, 320, 140)}{a(430, 90, 360, 140)}{a(590, 90, 390, 140)}
 <rect x="20" y="142" width="640" height="150" rx="14" fill="#fff" stroke="#5B2EE6" stroke-width="2" stroke-dasharray="6 5"/>
-<text x="340" y="164" class="svh">الخادم — FastAPI (Python)</text>
+<text x="340" y="164" class="svh">الخادم — ASP.NET Core 8 (C#)</text>
 {box(40, 176, 140, 46, "المصادقة والصلاحيات")}{box(196, 176, 140, 46, "محرك الطابور")}
 {box(352, 176, 140, 46, "الطلبات والمستندات")}{box(508, 176, 132, 46, "التقارير")}
-{box(40, 232, 200, 46, "الذكاء الاصطناعي (6 مكونات)", fill="#EAFBC2", stroke="#7DA600")}
+{box(40, 232, 200, 46, "خدمة AI — Python (6 مكونات)", fill="#EAFBC2", stroke="#7DA600")}
 {box(256, 232, 190, 46, "الإشعارات + WebSocket")}{box(462, 232, 178, 46, "مهمة خلفية (المهلات)")}
 {a(140, 292, 140, 340)}{a(340, 292, 340, 340)}{a(540, 292, 540, 340)}
-{box(40, 342, 200, 60, "PostgreSQL", "21 جدولًا", fill="#2A0E7A", stroke="#2A0E7A", tc="#fff")}
+{box(40, 342, 200, 60, "PostgreSQL", "20 جدولًا", fill="#2A0E7A", stroke="#2A0E7A", tc="#fff")}
 {box(256, 342, 190, 60, "مخزن الملفات", "المستندات المرفوعة")}{box(462, 342, 178, 60, "البريد (SMTP)", "اختياري ومجاني")}
 </svg>"""
 
@@ -296,8 +304,8 @@ def front():
     basmala = """<section class="page basmala">
 <div class="bs-1">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
 <div class="bs-orn">❁</div>
-<div class="bs-2">﴿ وَقُل رَّبِّ زِدْنِي عِلْمًا ﴾</div>
-<div class="bs-3">صدق الله العظيم — سورة طه: 114</div></section>"""
+<div class="bs-2">﴿ يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ ﴾</div>
+<div class="bs-3">صدق الله العظيم — سورة المجادلة: 11</div></section>"""
 
     ded = f'<section class="page prose-page"><div class="pg-title">الإهداء</div><div class="prose">{C.DEDICATION}</div></section>'
     sup_lines = "".join(f"<div>{esc(s)}</div>" for s in TEAM["supervisors"])
@@ -305,7 +313,7 @@ def front():
               f'<div class="sig">{sup_lines}</div></div></section>')
     abstract = (f'<section class="page abstract"><div class="pg-title">ملخص المشروع</div>{mark("abs")}<div class="prose">{C.ABSTRACT_AR}</div>'
                 f'<div class="pg-title en">Abstract</div><div class="prose en" dir="ltr">{C.ABSTRACT_EN}</div>'
-                f'<div class="kw"><b>الكلمات المفتاحية:</b> إدارة الطوابير، شؤون الطلاب، التحول الرقمي، FastAPI، الذكاء الاصطناعي، تعلم الآلة</div></section>')
+                f'<div class="kw"><b>الكلمات المفتاحية:</b> إدارة الطوابير، شؤون الطلاب، التحول الرقمي، C#، ASP.NET Core، الذكاء الاصطناعي، تعلم الآلة</div></section>')
     TOC.insert(0, (2, "abs", "ملخص المشروع (عربي / English)"))
     return cover + team_pg + basmala + ded + thanks + abstract
 
@@ -392,14 +400,14 @@ PDF وExcel. ويعرض <b>شاشة عرض</b> في الصالة الأرقام 
 {h2("الأدوات والتقنيات والمكتبات المستخدمة")}
 <p>اخترنا مجموعة تقنيات حديثة <b>مجانية ومفتوحة المصدر بالكامل</b>، لا تحتاج أي اشتراك أو خدمة مدفوعة:</p>
 {table(["المجال", "التقنية"], [
-    ["لغة البرمجة", "Python 3.12"],
-    ["إطار الخادم", "FastAPI + Uvicorn"],
-    ["قاعدة البيانات", "PostgreSQL 16 + SQLAlchemy 2 + Alembic"],
-    ["الأمان", "bcrypt لكلمات المرور، JWT للجلسات، SHA-256 للرقم القومي"],
+    ["لغات البرمجة", "C# (الخادم)، Python 3.12 (الذكاء الاصطناعي)، SQL"],
+    ["إطار الخادم", "ASP.NET Core 8 (.NET 8)"],
+    ["قاعدة البيانات", "PostgreSQL 16 + Entity Framework Core 8 (مع الترحيل Migrations)"],
+    ["الأمان", "BCrypt لكلمات المرور، JWT للجلسات، SHA-256 للرقم القومي"],
     ["الوقت الفعلي", "WebSocket"],
-    ["الذكاء الاصطناعي", "scikit-learn، NumPy، Pillow، OpenCV، Tesseract OCR"],
-    ["التقارير", "openpyxl (Excel)، fpdf2 (PDF عربي)، qrcode"],
-    ["النشر والاختبار", "Docker، docker-compose، pytest"],
+    ["الذكاء الاصطناعي", "خدمة FastAPI بلغة Python: scikit-learn، NumPy، Pillow، OpenCV، Tesseract OCR"],
+    ["التقارير", "ClosedXML (Excel)، QuestPDF (PDF عربي)، QRCoder"],
+    ["النشر والاختبار", "Docker، docker-compose، xUnit (C#)، pytest (Python)"],
 ], caption="ملخص تقنيات الخادم والذكاء الاصطناعي (تقنيات الواجهات في الجزء الخاص بها)")}
 
 {h2("لماذا اخترنا هذا المشروع؟")}
@@ -433,29 +441,38 @@ PDF وExcel. ويعرض <b>شاشة عرض</b> في الصالة الأرقام 
 
 
 def ch2():
-    ai_deps = re.findall(r'"([\w\-\[\]]+)==([\d.]+)"', (REPO / "ai" / "pyproject.toml").read_text())
-    reqs = [l.split("==") for l in (REPO / "backend" / "requirements.txt").read_text().split() if "==" in l]
-    reqs += [list(d) for d in ai_deps if d[0] not in {r[0] for r in reqs}]
+    import re as _re
+    pk = _re.findall(r'PackageReference Include="([^"]+)" Version="([^"]+)"', (REPO / "backend/src/Scq.Api/Scq.Api.csproj").read_text())
+    py = _re.findall(r'"([A-Za-z0-9_.\-\[\]]+)==([0-9.]+)"', (REPO / "ai/pyproject.toml").read_text())
     use = {
-        "fastapi": "إطار بناء الـ API", "uvicorn[standard]": "خادم تشغيل التطبيق", "sqlalchemy": "التعامل مع قاعدة البيانات (ORM)",
-        "psycopg[binary]": "الاتصال بـ PostgreSQL", "pydantic-settings": "الإعدادات من ملف البيئة", "openpyxl": "قراءة كشوف Excel وتصدير التقارير",
-        "PyJWT": "رموز الجلسات JWT", "bcrypt": "تشفير كلمات المرور", "httpx": "عميل HTTP للاختبارات", "python-multipart": "رفع الملفات",
-        "qrcode[pil]": "توليد رمز QR للتذكرة", "pillow": "معالجة الصور وفحص جودتها", "numpy": "العمليات الحسابية",
-        "scikit-learn": "تعلم الآلة والبحث النصي", "joblib": "حفظ الموديل المدرّب", "alembic": "ترحيل قاعدة البيانات",
-        "tzdata": "توقيت القاهرة", "opencv-python-headless": "تجهيز صور المستندات قبل القراءة", "pytesseract": "قراءة النصوص (OCR)", "fpdf2": "تقارير PDF عربية", "uharfbuzz": "تشكيل الحروف العربية في PDF", "pytest": "الاختبارات التلقائية",
+        "Npgsql.EntityFrameworkCore.PostgreSQL": "الاتصال بـ PostgreSQL عبر EF Core", "Microsoft.EntityFrameworkCore.Sqlite": "قاعدة SQLite للتجربة والاختبارات",
+        "Microsoft.EntityFrameworkCore.Design": "أدوات الترحيل (Migrations)", "Microsoft.EntityFrameworkCore.Proxies": "تحميل العلاقات تلقائيًا",
+        "Microsoft.AspNetCore.Authentication.JwtBearer": "رموز الجلسات JWT", "BCrypt.Net-Next": "تشفير كلمات المرور",
+        "ClosedXML": "قراءة كشوف Excel وتصدير التقارير", "QRCoder": "توليد رمز QR للتذكرة", "QuestPDF": "تقارير PDF عربية",
+        "Swashbuckle.AspNetCore": "توثيق الـ API على /docs", "numpy": "العمليات الحسابية ومعالجة الصور", "scikit-learn": "تعلم الآلة والبحث النصي",
+        "joblib": "حفظ الموديل المدرّب", "pillow": "فحص جودة الصور", "opencv-python-headless": "تجهيز صور المستندات قبل القراءة",
+        "pytesseract": "قراءة النصوص (OCR)", "fastapi": "خدمة HTTP للذكاء الاصطناعي", "uvicorn[standard]": "تشغيل خدمة الذكاء الاصطناعي",
+        "python-multipart": "استقبال الملفات في خدمة الذكاء الاصطناعي",
     }
-    rows = [[f'<span dir="ltr">{n}</span>', f'<span dir="ltr">{v}</span>', use.get(n, "")] for n, v in reqs]
+    rows = [[f'<span dir="ltr">{n}</span>', f'<span dir="ltr">{v}</span>', ("C# — " if (n, v) in pk else "Python — ") + use.get(n, "")] for n, v in pk + py if n in use]
     s = chapter(2, "لغات البرمجة والتقنيات المستخدمة", "لماذا اخترنا كل تقنية، وفيمَ استخدمناها",
-                ["لغة Python", "لغة SQL وقاعدة PostgreSQL", "إطار FastAPI", "أهم المكتبات", "أدوات التطوير والنشر"], ICON["code"])
+                ["لغة C#", "لغة Python", "لغة SQL وقاعدة PostgreSQL", "إطار ASP.NET Core", "أهم المكتبات", "أدوات التطوير والنشر"], ICON["code"])
     s += f"""<section class="flow">
-<p class="lead">تم بناء النظام بالاعتماد على لغتين أساسيتين: <b>Python</b> لمنطق الخادم والذكاء الاصطناعي، و<b>SQL</b> لتخزين
-البيانات واسترجاعها، مع مجموعة من المكتبات المتخصصة. وكان معيار الاختيار: الجودة، والانتشار، والمجانية الكاملة.</p>
+<p class="lead">تم بناء النظام بثلاث لغات، كل لغة في المكان الذي تتفوق فيه: <b>C#</b> لمنطق الخادم، و<b>Python</b> للذكاء
+الاصطناعي، و<b>SQL</b> لتخزين البيانات. ويتواصل الخادم مع خدمة الذكاء الاصطناعي عبر HTTP. وكان معيار الاختيار: الجودة،
+والانتشار، والمجانية الكاملة.</p>
+{h2("لغة البرمجة C#")}
+<div class="tech"><div class="tech-logo fa">C#</div><div>
+<p>لغة برمجة حديثة من Microsoft تعمل على منصة <b>.NET 8</b> المجانية مفتوحة المصدر، وتعمل على ويندوز ولينكس. تتميز بالأنواع
+الصارمة (Strong Typing) التي تكشف الأخطاء قبل التشغيل، وبالسرعة العالية، وبأدوات تطوير ممتازة.</p>
+<p><b>فائدتها في المشروع:</b> كتابة كل منطق النظام (الحجز والطابور والصلاحيات والطلبات والتقارير) بكود منظم وآمن، واستخدام
+<b>LINQ</b> للاستعلام عن البيانات بكود C# بدل كتابة SQL يدويًا.</p></div></div>
+
 {h2("لغة البرمجة Python")}
 <div class="tech"><div class="tech-logo py">Py</div><div>
-<p>لغة برمجة عالية المستوى، سهلة القراءة، ومن أكثر اللغات انتشارًا في العالم في تطوير الخوادم وعلوم البيانات والذكاء
-الاصطناعي. تتميز بمكتبات ضخمة جاهزة ومجتمع كبير.</p>
-<p><b>فائدتها في المشروع:</b> كتابة كل منطق النظام (الحجز والطابور والصلاحيات والتقارير) ومكونات الذكاء الاصطناعي بلغة
-واحدة، مما سهّل الربط بين الخادم والموديلات. واستخدمنا ميزة <b>Type Hints</b> لكتابة كود أوضح وأقل أخطاء.</p></div></div>
+<p>اللغة الأكثر انتشارًا في علوم البيانات والذكاء الاصطناعي، بمكتبات جاهزة قوية مثل scikit-learn وOpenCV.</p>
+<p><b>فائدتها في المشروع:</b> بناء مكونات الذكاء الاصطناعي الستة كخدمة مستقلة (FastAPI) يناديها الخادم؛ فإذا توقفت يكمل
+الخادم عمله بقواعد بسيطة بدلًا منها.</p></div></div>
 
 {h2("لغة SQL وقاعدة البيانات PostgreSQL")}
 <div class="tech"><div class="tech-logo pg">SQL</div><div>
@@ -463,22 +480,22 @@ def ch2():
 (Transactions) والقيود والفهارس الجزئية.</p>
 <p><b>فائدتها في المشروع:</b> ضمان سلامة البيانات عند الحجز المتزامن؛ فمثلًا استخدمنا <b>فهرسًا فريدًا جزئيًا</b> يضمن على
 مستوى القاعدة نفسها أن الطالب لا يملك أكثر من تذكرة نشطة واحدة، حتى لو أرسل طلبين في اللحظة نفسها. واستخدمنا
-<b>SQLAlchemy</b> للتعامل معها من Python، و<b>Alembic</b> لإدارة تغييرات الجداول.</p></div></div>
+<b>Entity Framework Core</b> للتعامل معها من C#، وملفات <b>الترحيل (Migrations)</b> لإدارة تغييرات الجداول دون فقد البيانات.</p></div></div>
 
-{h2("إطار العمل FastAPI")}
-<div class="tech"><div class="tech-logo fa">⚡</div><div>
-<p>إطار حديث وسريع لبناء واجهات برمجة التطبيقات (APIs) بلغة Python. يتحقق تلقائيًا من صحة البيانات المرسلة، ويولّد توثيقًا
-تفاعليًا للـ API على صفحة <span dir="ltr">/docs</span>، ويدعم WebSocket.</p>
-<p><b>فائدته في المشروع:</b> بناء أكثر من 100 نقطة اتصال بسرعة، مع رسائل خطأ عربية واضحة، وتوثيق جاهز يستطيع فريق الواجهات
-الاعتماد عليه مباشرة، وتحديثات لحظية لشاشة العرض والطالب عبر WebSocket.</p></div></div>
+{h2("إطار العمل ASP.NET Core 8")}
+<div class="tech"><div class="tech-logo pg">.NET</div><div>
+<p>إطار Microsoft المجاني لبناء واجهات برمجة التطبيقات (APIs)، من أسرع أطر الخوادم في العالم. يتحقق تلقائيًا من صحة البيانات
+المرسلة، ويدعم JWT وWebSocket وتحديد معدل الطلبات، ويولّد توثيقًا تفاعليًا للـ API على صفحة <span dir="ltr">/docs</span>.</p>
+<p><b>فائدته في المشروع:</b> بناء نحو 100 نقطة اتصال، مع رسائل خطأ عربية واضحة، وتوثيق جاهز يعتمد عليه فريق الواجهات مباشرة،
+وتحديثات لحظية لشاشة العرض والطالب عبر WebSocket.</p></div></div>
 
 {h2("أهم المكتبات المستخدمة")}
-{table(["المكتبة", "الإصدار", "استخدامها في المشروع"], rows, "small", "المكتبات وإصداراتها (من ملف requirements.txt)")}
+{table(["المكتبة", "الإصدار", "استخدامها في المشروع"], rows, "small", "المكتبات وإصداراتها (من ملفي Scq.Api.csproj و ai/pyproject.toml)")}
 
 {h2("أدوات التطوير والنشر")}
 {cards([
-    ("Docker و docker-compose", "تشغيل النظام كاملًا (الخادم + قاعدة البيانات) بأمر واحد على أي سيرفر، بنفس البيئة دائمًا."),
-    ("pytest", "60 اختبارًا تلقائيًا تتحقق من كل ميزة، منها 20 اختبارًا يطابق شاشات التصميم واحدة واحدة."),
+    ("Docker و docker-compose", "تشغيل النظام كاملًا (قاعدة البيانات + خدمة الذكاء الاصطناعي + الخادم) بأمر واحد على أي سيرفر."),
+    ("xUnit و pytest", "74 اختبارًا تلقائيًا: 56 للخادم بلغة C# (منها 20 تطابق شاشات التصميم) و18 للذكاء الاصطناعي بلغة Python."),
     ("Git", "إدارة إصدارات الكود والعمل الجماعي."),
     ("WebSocket", "قناة اتصال مفتوحة لتحديث الطابور وشاشة العرض لحظيًا دون إعادة تحميل."),
     ("SMTP", "إرسال الإشعارات ورابط استعادة كلمة المرور بالبريد عبر أي خدمة بريد مجانية."),
@@ -546,24 +563,6 @@ def ch3():
         ["support_tickets", "بلاغات الدعم الفني"], ["password_resets", "روابط استعادة كلمة المرور"], ["audit_logs", "سجل التدقيق"],
     ]
     s += f"""<section class="flow">
-{h2("تنظيم المشروع: الخادم والذكاء الاصطناعي منفصلان")}
-<p>قسّمنا المشروع إلى جزأين مستقلين في نفس المستودع: <b>backend/</b> للخادم، و<b>ai/</b> لمكتبة الذكاء الاصطناعي
-<b>scq_ai</b>. المكتبة لا تعرف شيئًا عن قاعدة البيانات أو FastAPI؛ كل دالة فيها تستقبل بيانات بسيطة (أرقام ونصوص وقوائم)
-وترجع نتيجة، ولها اختباراتها الخاصة التي تعمل وحدها. والخادم يستخدمها عبر ملف واحد هو <b>app/ai_bridge.py</b> الذي يجلب
-البيانات من القاعدة ويمرّرها لها. الفائدة: يمكن تطوير الذكاء الاصطناعي واختباره وتدريبه دون تشغيل الخادم، ويمكن استبدال
-أي موديل دون لمس منطق الطابور.</p>
-<pre class="tree" dir="ltr">smart-campus-queue/
-├── backend/        الخادم: FastAPI + PostgreSQL
-│   ├── app/routers/    مسارات الـ API
-│   ├── app/services/   منطق الطابور والإشعارات والتقارير
-│   ├── app/ai_bridge.py   الجسر الوحيد إلى الذكاء الاصطناعي
-│   └── tests/          49 اختبارًا
-├── ai/             مكتبة scq_ai (مستقلة)
-│   ├── scq_ai/         الموديلات الستة + قارئ الأرقام
-│   ├── scripts/        توليد البيانات والتدريب
-│   └── tests/          11 اختبارًا
-└── docs/           الكتاب وملفات المراحل</pre>
-
 {h2("المعمارية العامة للنظام")}
 <p>يتبع النظام معمارية «خادم مركزي + واجهات متعددة»: كل الواجهات (تطبيق الطالب، لوحة الموظف، شاشة العرض، الكشك) تتواصل
 مع خادم واحد عبر API موحّد، والخادم وحده هو من يتعامل مع قاعدة البيانات، مما يضمن تطبيق نفس القواعد والصلاحيات على الجميع.</p>
@@ -583,7 +582,7 @@ def ch3():
 {svgfig(svg_journey(), "رحلة الطالب من التسجيل حتى التقييم")}
 
 {h2("تصميم قاعدة البيانات")}
-<p>تتكون قاعدة البيانات من <b>21 جدولًا</b>. يوضح الشكل التالي الجداول الأساسية والعلاقات بينها:</p>
+<p>تتكون قاعدة البيانات من <b>20 جدولًا</b>. يوضح الشكل التالي الجداول الأساسية والعلاقات بينها:</p>
 {svgfig(svg_erd(), "مخطط مبسّط لأهم جداول قاعدة البيانات وعلاقاتها")}
 {table(["الجدول", "الوظيفة"], [[f'<span dir="ltr">{a}</span>', b] for a, b in tables], "small two", "جداول قاعدة البيانات")}
 
@@ -677,13 +676,13 @@ def ch4():
 <section class="flow">
 {h2("أهم الأكواد")}
 <p>نعرض فيما يلي أهم أجزاء الكود كما هي في المشروع (مقتطعة آليًا من ملفات المشروع الفعلية):</p>
-{code("backend/app/services/queue.py", "book", "حجز تذكرة (فوري أو بموعد مسبق)",
+{code("backend/src/Scq.Api/Services/QueueService.cs", "Book", "حجز تذكرة (فوري أو بموعد مسبق)",
       "تتحقق الدالة من إتاحة الخدمة وشروطها، وأن الطالب لا يملك تذكرة نشطة، وأن القسم مفتوح أو أن الفترة متاحة، ثم تولّد رقم التذكرة اليومي (A-001) ورمز QR، وتحسب الانتظار المتوقع، وتربط التذكرة بمستندات الطالب المرفوعة مسبقًا، وترسل الإشعار.")}
-{code("backend/app/services/queue.py", "call_next", "استدعاء الطالب التالي",
+{code("backend/src/Scq.Api/Services/QueueService.cs", "CallNext", "استدعاء الطالب التالي",
       "قبل الاستدعاء تنهي مهلات الحضور المنتهية، ثم تختار أول طالب مسموح لهذا الشباك باستدعائه (الأولوية ثم الأسبقية، مع احترام اختيار الطالب لشباك معين وموعده المسبق).")}
-{code("backend/app/services/queue.py", "_absent", "التعامل مع الطالب الغائب",
+{code("backend/src/Scq.Api/Services/QueueService.cs", "Absent", "التعامل مع الطالب الغائب",
       "أول غياب: يعود الطالب لآخر الطابور مع إشعار «هذه آخر فرصة». الغياب الثاني: تُلغى التذكرة لعدم الحضور.")}
-{code("backend/app/services/queue.py", "slots", "فترات الحجز المسبق",
+{code("backend/src/Scq.Api/Services/QueueService.cs", "Slots", "فترات الحجز المسبق",
       "تقسّم مواعيد العمل إلى فترات (30 دقيقة)، وتخصص نصف طاقة الشبابيك فقط للمواعيد المسبقة والنصف الآخر للحضور الفوري، وتقترح أقل فترة ازدحامًا.")}
 {code("ai/scq_ai/wait_model.py", "train", "تدريب موديل توقع الانتظار",
       "تقسيم زمني للبيانات (ندرّب على الماضي ونختبر على الأحدث)، ثم مقارنة الموديل بالقاعدة البسيطة، ولا يُحفظ الموديل إلا إذا كان أفضل.")}
@@ -693,20 +692,21 @@ def ch4():
       "يقيس الأبعاد ومتوسط الإضاءة وتباين مرشح Laplacian لاكتشاف الصور المهزوزة.")}
 {code("ai/scq_ai/ocr.py", "verify_nid", "التحقق من أن البطاقة تخص الطالب (OCR)",
       "يبحث عن الرقم القومي في النص المقروء، ثم يقرأ سطور الأرقام بالمصنّف المخصص، ويقارن كل احتمال ببصمة الطالب (hash) مع تجربة البديل الثاني للأرقام غير المؤكدة؛ ويرجع مطابق/غير مطابق/غير مقروء دون تخزين الرقم.")}
-{code("backend/app/services/importer.py", "import_students", "استيراد كشوف الطلاب",
+{code("backend/src/Scq.Api/Services/Importer.cs", "ImportStudents", "استيراد كشوف الطلاب",
       "يقرأ كشف Excel من شؤون الطلاب، ويتخطى الأرقام القومية غير الصالحة، ويخزّن بصمة الرقم القومي فقط مع تاريخ الميلاد والمحافظة.")}
 </section>
 <section class="flow">
 {h2("الاختبار وضمان الجودة")}
-<p>كتبنا <b>60 اختبارًا تلقائيًا</b> تنجح جميعها: <b>49</b> للخادم (مجلد backend) و<b>11</b> لمكتبة الذكاء الاصطناعي وحدها (مجلد ai) بدون أي سيرفر أو قاعدة بيانات. وتنقسم إلى:</p>
+<p>كتبنا <b>74 اختبارًا تلقائيًا</b> تنجح جميعها: <b>56</b> للخادم بلغة C# (xUnit، بأمر <span dir="ltr">dotnet test</span>)،
+و<b>18</b> للذكاء الاصطناعي بلغة Python (pytest):</p>
 {table(["مجموعة الاختبارات", "العدد", "ماذا تختبر"], [
     ["المصادقة والصلاحيات", "7", "التسجيل، الدخول، القفل، الخروج، استعادة كلمة المرور، منع الطالب من لوحة الإدارة"],
     ["الطابور", "12", "الترقيم، تذكرة واحدة نشطة، المواعيد والإجازات، الاستدعاء، الأولوية، الغياب، التحويل، الكشك، WebSocket"],
-    ["الإدارة والطلبات", "5", "الكتالوج، استيراد الكشوف، تعطيل الحسابات، رفع المستندات ومراجعتها، حدود الحجم"],
-    ["التقارير والذكاء الاصطناعي", "6", "المؤشرات، Excel، توقع الزحام، المساعد، تحليل المشاعر، تفوّق الموديل"],
+    ["الإدارة والطلبات والتقارير", "7", "الكتالوج، استيراد الكشوف، تعطيل الحسابات، المستندات ومراجعتها، المؤشرات وExcel، عمل النظام بدون خدمة AI"],
     ["مطابقة الشاشات", "20", "اختبار لكل شاشة من التصميم، وكل سطر فيه يختبر ميزة ظاهرة في الشاشة"],
-    ["قراءة المستندات (OCR)", "6", "بطاقة صاحبها وبطاقة شخص آخر، صورة موبايل، الإيصال والرسوم، نوع مستند خاطئ، PDF رقمي، ومسار الرفع كاملًا"],
-    ["وحدات الذكاء الاصطناعي (مستقلة)", "6", "توحيد العربية، تحليل المشاعر بالنفي، تفوّق موديل الانتظار واستخدامه، توقع الزحام، المساعد من الكتالوج فقط، اكتشاف الصورة المهزوزة"],
+    ["دليل مستندات الخدمات", "3", "كتالوج الـ 36 خدمة، البيانات داخل الطلب، المستندات المشروطة والاعتمادات"],
+    ["تكامل C# مع Python", "7", "المساعد، المشاعر، توقع الزحام، جودة الصورة، قراءة البطاقة والإيصال (OCR) عبر الخدمة الحقيقية"],
+    ["الذكاء الاصطناعي (Python)", "18", "تفوّق الموديل، المساعد، المشاعر، الزحام، OCR على مستندات مصوّرة بالموبايل، خدمة HTTP"],
 ], caption="الاختبارات التلقائية")}
 {cards([
     ("تجربة على بيانات حقيقية", "استوردنا كشوف الفرق الأربع من شؤون الطلاب: 1242 طالبًا (514 / 332 / 231 / 165)، واكتشف النظام سجلًا واحدًا برقم قومي غير صالح وتخطّاه."),
@@ -758,7 +758,7 @@ def ch5():
 {h2("ملخص المشروع")}
 <div class="stats">
 <div><b>100+</b><span>نقطة اتصال API</span></div><div><b>21</b><span>جدولًا في قاعدة البيانات</span></div>
-<div><b>6</b><span>مكونات ذكاء اصطناعي</span></div><div><b>60</b><span>اختبارًا تلقائيًا ناجحًا</span></div>
+<div><b>6</b><span>مكونات ذكاء اصطناعي</span></div><div><b>56</b><span>اختبارًا تلقائيًا ناجحًا</span></div>
 <div><b>20</b><span>اختبار مطابقة للشاشات</span></div><div><b>1242</b><span>طالبًا في تجربة الاستيراد</span></div>
 </div>
 <p>قدّمنا منظومة متكاملة تنقل طابور شؤون الطلاب إلى هاتف الطالب: يختار خدمته، ويعرف شروطها ومستنداتها ويرفعها مسبقًا، ويحجز
@@ -791,12 +791,13 @@ def ch5():
 
 {h2("المراجع")}
 <ol class="refs" dir="ltr">
+<li>ASP.NET Core 8 Documentation — https://learn.microsoft.com/aspnet/core</li>
+<li>Entity Framework Core Documentation — https://learn.microsoft.com/ef/core</li>
 <li>FastAPI Documentation — https://fastapi.tiangolo.com</li>
-<li>SQLAlchemy 2.0 Documentation — https://docs.sqlalchemy.org</li>
 <li>PostgreSQL 16 Documentation — https://www.postgresql.org/docs/16/</li>
 <li>scikit-learn User Guide: Gradient Boosting & TF-IDF — https://scikit-learn.org/stable/user_guide.html</li>
 <li>Pillow (PIL) Documentation — https://pillow.readthedocs.io</li>
-<li>fpdf2 Documentation: Text Shaping — https://py-pdf.github.io/fpdf2/</li>
+<li>QuestPDF Documentation — https://www.questpdf.com</li>
 <li>RFC 7519: JSON Web Token (JWT) — https://www.rfc-editor.org/rfc/rfc7519</li>
 <li>Qless — Queue Management for Higher Education — https://qless.com/industry/higher-education</li>
 <li>Wavetec — University of Wolverhampton Case Study — https://www.wavetec.com/?p=82752</li>
