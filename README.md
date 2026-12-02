@@ -7,7 +7,7 @@
 smart-campus-queue/
 ├── backend/   الخادم — C# (ASP.NET Core 8 + EF Core + PostgreSQL) — 56 اختبار xUnit
 ├── ai/        الذكاء الاصطناعي — Python (scikit-learn + OpenCV + Tesseract) — 18 اختبار pytest
-├── docs/      كتاب المشروع + شرح كل مرحلة بالشاشات
+├── docs/book/ كتاب المشروع (PDF + مصدره)
 └── docker-compose.yml   تشغيل المنظومة كاملة بأمر واحد
 ```
 

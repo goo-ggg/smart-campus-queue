@@ -62,6 +62,6 @@ SCQ_TEST_AI_URL=http://localhost:8001 dotnet test             # الـ 56 مع �
 | `AuthTests.cs` | التسجيل، الدخول، القفل بعد 5 محاولات، التجديد، الخروج، استعادة كلمة المرور |
 | `QueueTests.cs` | الترقيم، الأولوية، الغياب، المهلة، التحويل، الكشك، QR، WebSocket |
 | `AdminRequestsTests.cs` | إدارة الكتالوج، استيراد Excel، الطلبات والمستندات، التقارير، عمل النظام بدون خدمة AI |
-| `ScreensTests.cs` | مطابقة الشاشات S01–S20 (`docs/SCREENS-MATRIX.md`) |
+| `ScreensTests.cs` | مطابقة الشاشات S01–S20 |
 | `DocumentGuideTests.cs` | كتالوج دليل المستندات (36 خدمة)، البيانات داخل الطلب، المستندات المشروطة والاعتمادات |
 | `AiIntegrationTests.cs` | C# ↔ Python: المساعد، المشاعر، توقع الزحام، جودة الصورة، OCR البطاقة والإيصال |
