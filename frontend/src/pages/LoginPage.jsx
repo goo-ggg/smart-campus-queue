@@ -37,7 +37,7 @@ export default function LoginPage({ mode = 'student' }) {
   const submitLogin = (event) => {
     event.preventDefault()
     const nextErrors = {}
-    if (!identifier.trim()) nextErrors.identifier = employee ? 'اكتب الرقم الوظيفي أو البريد الإلكتروني.' : 'اكتب الرقم القومي أو البريد الإلكتروني.'
+    if (!identifier.trim()) nextErrors.identifier = employee ? 'اكتب الرقم القومي أو البريد الإلكتروني.' : 'اكتب الرقم القومي أو البريد الإلكتروني.'
     else if (identifier.includes('@') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier.trim())) nextErrors.identifier = 'اكتب بريدًا إلكترونيًا صحيحًا.'
     if (!password) nextErrors.password = 'اكتب كلمة المرور.'
     setErrors(nextErrors)
@@ -52,7 +52,7 @@ export default function LoginPage({ mode = 'student' }) {
         let activeTicket = null
         try { activeTicket = await currentTicket() } catch { activeTicket = null }
         navigate('/student/home', { state: { student: profile, activeTicket, hasActiveTicket: Boolean(activeTicket) } })
-      } else navigate('/employee/home', { state: { employee: profile } })
+      } else navigate(profile.role === 'admin' ? '/admin/import' : '/employee/home', { state: { employee: profile } })
     }).catch((e) => { setErrors({ password: ' ' }); setNotice(e instanceof ApiError ? e.message : 'تعذّر تسجيل الدخول') }).finally(() => setBusy(false))
   }
 
@@ -73,10 +73,10 @@ export default function LoginPage({ mode = 'student' }) {
             </header>
             <form className="login-form" onSubmit={submitLogin} noValidate>
               <label className="login-field">
-                <span>{employee ? 'الرقم الوظيفي أو البريد الإلكتروني الجامعي' : 'الرقم القومي أو البريد الإلكتروني'}</span>
+                <span>{employee ? 'الرقم القومي أو البريد الإلكتروني' : 'الرقم القومي أو البريد الإلكتروني'}</span>
                 <span className={`login-control${errors.identifier ? ' is-invalid' : ''}`}>
                   <i className="bi bi-person" aria-hidden="true" />
-                  <input value={identifier} onChange={(event) => { setIdentifier(event.target.value); setErrors((current) => ({ ...current, identifier: '' })); setNotice('') }} placeholder={employee ? 'أدخل الرقم الوظيفي أو البريد المؤسسي' : 'أدخل الرقم القومي (١٤ رقم) أو البريد'} autoComplete="username" aria-invalid={Boolean(errors.identifier)} />
+                  <input value={identifier} onChange={(event) => { setIdentifier(event.target.value); setErrors((current) => ({ ...current, identifier: '' })); setNotice('') }} placeholder={employee ? 'أدخل الرقم القومي (١٤ رقم) أو البريد' : 'أدخل الرقم القومي (١٤ رقم) أو البريد'} autoComplete="username" aria-invalid={Boolean(errors.identifier)} />
                 </span>
                 {errors.identifier && <small className="login-error" role="alert">{errors.identifier}</small>}
               </label>
