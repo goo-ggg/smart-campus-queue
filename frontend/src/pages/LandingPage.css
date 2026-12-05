@@ -250,3 +250,9 @@ body { margin: 0; }
 
 
 
+
+/* الموبايل: الإشعارات العائمة برة محتوى صورة الموبايل علشان الكلام ميدخلش في بعضه */
+@media (max-width: 900px) {
+  .float-note--top { top: 3%; right: 2%; }
+  .float-note--bottom { top: auto; bottom: 1%; left: 2%; }
+}
