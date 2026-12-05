@@ -1,0 +1,106 @@
+.student-profile-page { min-height: calc(100vh - 62px); overflow-x: clip; color: #252247; background: linear-gradient(145deg, #f5f1ff 0%, #fcfbff 56%, #f6f2ff 100%); font-family: var(--font-arabic, "Cairo", Tahoma, sans-serif); }
+.student-profile-main { width: min(1260px, calc(100% - 48px)); min-width: 0; margin-inline: auto; padding: 22px 0 30px; }
+.student-profile-hero { min-height: 126px; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 17px 23px; border: 1px solid #eeeafb; border-radius: 17px; background: #fff; box-shadow: 0 6px 19px #2d1a5c08; }
+.student-profile-hero__identity { min-width: 0; display: flex; align-items: center; gap: 15px; }
+.student-profile-hero__logo { width: 78px; height: 78px; position: relative; flex: 0 0 78px; display: grid; place-items: center; border-radius: 15px; background: linear-gradient(145deg, #f3efff, #fff); box-shadow: 0 5px 16px #42228b14; }
+.student-profile-hero__logo img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; }
+.student-profile-hero__logo > span { width: 20px; height: 20px; position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; border: 2px solid #fff; border-radius: 50%; background: #f1eaff; color: #6737df; font-size: 9px; }
+.student-profile-hero__logo input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.student-profile-hero h1 { margin: 0; color: #23223a; font-size: clamp(20px, 2.2vw, 26px); font-weight: 900; }
+.student-profile-hero__college { align-self: flex-end; display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border-radius: 999px; background: #f0edff; color: #6855a7; font-size: 10px; white-space: nowrap; }
+.student-profile-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 16px; margin-top: 18px; }
+.student-profile-card, .student-profile-settings { min-width: 0; padding: 17px; border: 1px solid #eeeafb; border-radius: 15px; background: #fff; box-shadow: 0 6px 19px #2d1a5c08; }
+.student-profile-card__heading { min-width: 0; display: flex; align-items: center; gap: 9px; margin-bottom: 14px; }
+.student-profile-card__heading > div { min-width: 0; flex: 1; }
+.student-profile-card__icon { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; border-radius: 9px; background: #f0eaff; color: #6837df; font-size: 14px; }
+.student-profile-card__heading h2 { margin: 0 0 3px; color: #302e46; font-size: 13px; font-weight: 900; }
+.student-profile-card__heading p { margin: 0; color: #8c8da0; font-size: 9px; }
+.student-profile-enrolled { display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; border-radius: 999px; background: #eaffce; color: #578b1e; font-size: 8px; font-weight: 800; white-space: nowrap; }
+.student-profile-enrolled i { width: 5px; height: 5px; border-radius: 50%; background: #97dc2e; }
+.student-profile-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.student-profile-field { min-width: 0; min-height: 53px; display: grid; align-content: center; gap: 4px; padding: 8px 10px; border-radius: 10px; background: #f4f4ff; }
+.student-profile-field--wide { grid-column: 1 / -1; }
+.student-profile-field small { color: #8d8da1; font-size: 8px; }
+.student-profile-field strong { overflow: hidden; color: #34334b; font-size: 10px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.student-profile-field strong i { margin-inline-end: 3px; color: #723ae0; }
+.student-profile-field__number { letter-spacing: .2px; direction: ltr; text-align: right; }
+.student-profile-field__email { direction: ltr; text-align: right; }
+.student-profile-field--status { position: relative; padding-inline-start: 27px; }
+.student-profile-field--status > strong { color: #46445f; }
+.student-profile-field--status > strong i { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #82bd28; }
+.student-profile-privacy { display: flex; align-items: center; gap: 5px; margin: 11px 2px 0; color: #8a8ba0; font-size: 8px; line-height: 1.6; }
+.student-profile-privacy i { flex: 0 0 auto; color: #6a3bdd; }
+.student-profile-settings { margin-top: 20px; }
+.student-profile-settings > .student-profile-card__heading { margin-bottom: 12px; }
+.student-profile-settings__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.student-profile-setting { min-width: 0; min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px; border-radius: 11px; background: #f5f5ff; }
+.student-profile-setting > div { min-width: 0; display: grid; gap: 5px; }
+.student-profile-setting strong { color: #45435d; font-size: 10px; }
+.student-profile-setting small { color: #9293a6; font-size: 8px; line-height: 1.5; }
+.student-profile-setting > a, .student-profile-notifications { min-height: 32px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 10px; border: 0; border-radius: 8px; background: #e9e6ff; color: #6439db; font: inherit; font-size: 9px; font-weight: 800; text-decoration: none; cursor: pointer; }
+.student-profile-notifications { background: #fff; color: #6a9e29; }
+.student-profile-notifications.is-enabled { background: #eaffd8; }
+.student-profile-logout { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 12px; margin-top: 17px; }
+.student-profile-logout button { min-height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 0; border-radius: 9px; background: #f0edff; color: #68647f; font: inherit; font-size: 9px; font-weight: 800; cursor: pointer; }
+.student-profile-logout small { color: #9696a8; font-size: 8px; }
+.student-profile-card__heading h2 { font-size: 15px; }
+.student-profile-card__heading p { font-size: 11px; }
+.student-profile-enrolled { font-size: 9px; }
+.student-profile-field small { font-size: 9px; }
+.student-profile-field strong { font-size: 12px; }
+.student-profile-privacy { font-size: 10px; }
+.student-profile-setting strong { font-size: 12px; }
+.student-profile-setting small { font-size: 10px; }
+.student-profile-setting > a, .student-profile-notifications { font-size: 10px; }
+.student-profile-logout button { font-size: 10px; }
+.student-profile-logout small { max-width: 72%; font-size: 10px; }
+.navbar__user { text-decoration: none; transition: background .15s ease; }
+.navbar__user:hover { background: #e9e1ff; color: #4f26c8; }
+@media (max-width: 900px) {
+  .student-profile-main { width: min(760px, calc(100% - 36px)); padding-top: 17px; }
+  .student-profile-cards { grid-template-columns: 1fr; gap: 12px; }
+  .student-profile-card { padding: 15px; }
+  .student-profile-settings { margin-top: 14px; }
+}
+@media (max-width: 560px) {
+  .student-profile-main { width: calc(100% - 24px); padding: 12px 0 19px; }
+  .student-profile-hero { min-height: 95px; align-items: flex-start; flex-direction: column; gap: 8px; padding: 12px; }
+  .student-profile-hero__identity { gap: 9px; }
+  .student-profile-hero__logo { width: 53px; height: 53px; flex-basis: 53px; border-radius: 11px; }
+  .student-profile-hero__logo img { width: 46px; height: 46px; }
+  .student-profile-hero h1 { font-size: 17px; }
+  .student-profile-hero__college { align-self: flex-start; font-size: 8px; }
+  .student-profile-cards { margin-top: 11px; }
+  .student-profile-card, .student-profile-settings { padding: 12px; border-radius: 12px; }
+  .student-profile-card__heading { gap: 7px; margin-bottom: 10px; }
+  .student-profile-card__heading h2 { font-size: 13px; }
+  .student-profile-card__heading p { font-size: 9px; }
+  .student-profile-enrolled { font-size: 8px; }
+  .student-profile-fields { gap: 6px; }
+  .student-profile-field { min-height: 46px; padding: 7px 8px; }
+  .student-profile-field small { font-size: 8px; }
+  .student-profile-field strong { font-size: 10px; }
+  .student-profile-privacy { margin-top: 8px; font-size: 8px; }
+  .student-profile-settings__grid { grid-template-columns: 1fr; gap: 7px; }
+  .student-profile-setting { min-height: 64px; gap: 8px; padding: 9px; }
+  .student-profile-setting strong { font-size: 10px; }
+  .student-profile-setting small { font-size: 8px; }
+  .student-profile-setting > a, .student-profile-notifications { min-height: 29px; padding-inline: 8px; font-size: 9px; }
+  .student-profile-logout { align-items: flex-start; flex-direction: column-reverse; gap: 7px; margin-top: 11px; }
+  .student-profile-logout small { max-width: none; font-size: 8px; line-height: 1.6; }
+}
+.student-profile-logout-overlay { position: fixed; z-index: 120; inset: 0; display: grid; place-items: center; padding: 18px; background: #25233f63; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.student-profile-logout-modal { width: min(100%, 350px); position: relative; display: flex; flex-direction: column; padding: 20px 16px 15px; border: 1px solid #fff; border-radius: 16px; background: #fff; box-shadow: 0 22px 60px #211b3d38; text-align: center; animation: student-profile-modal-in .2s ease-out; }
+.student-profile-logout-modal__close { width: 20px; height: 20px; position: absolute; top: 9px; left: 9px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #f1f2f7; color: #898ba0; font: inherit; font-size: 14px; line-height: 1; cursor: pointer; }
+.student-profile-logout-modal__icon { width: 43px; height: 43px; position: relative; display: grid; place-items: center; align-self: center; margin-bottom: 10px; border-radius: 50%; background: #f0eaff; color: #6030e2; font-size: 18px; }
+.student-profile-logout-modal__icon > i:last-child { width: 6px; height: 6px; position: absolute; top: 2px; right: 3px; border-radius: 50%; background: #24c987; }
+.student-profile-logout-modal h2 { margin: 0 0 5px; color: #302e43; font-size: 15px; font-weight: 900; }
+.student-profile-logout-modal p { margin: 0 0 13px; color: #9292a5; font-size: 10px; }
+.student-profile-logout-modal__login, .student-profile-logout-modal__home { min-height: 34px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; font: inherit; font-size: 10px; font-weight: 800; cursor: pointer; }
+.student-profile-logout-modal__login { margin-bottom: 6px; border: 0; background: linear-gradient(90deg, #5a2cdd, #6332e8); color: #fff; box-shadow: 0 4px 10px #5d2be52b; }
+.student-profile-logout-modal__home { border: 1px solid #eee9ff; background: #f8f6ff; color: #6030d1; }
+@keyframes student-profile-modal-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 560px) {
+  .student-profile-logout-modal { padding: 19px 14px 14px; }
+  .student-profile-logout-modal h2 { font-size: 14px; }
+}

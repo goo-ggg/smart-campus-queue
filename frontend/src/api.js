@@ -1,0 +1,236 @@
+// طبقة الربط بين الواجهة والباك إند (ASP.NET Core). كل الشاشات تستخدم هذا الملف فقط.
+// العنوان: VITE_API_URL (مثلًا https://api.example.com) أو '/api' (بروكسي Vite محليًا / rewrite في Vercel).
+const BASE = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, '')
+const AUTH_KEY = 'scq.auth'
+
+export class ApiError extends Error {
+  constructor(status, message) { super(message); this.status = status }
+}
+
+// ------------------------------------------------------------ الجلسة
+const read = (k) => { try { return JSON.parse(window.localStorage.getItem(k) || 'null') } catch { return null } }
+export const getAuth = () => read(AUTH_KEY)
+const setAuth = (a) => window.localStorage.setItem(AUTH_KEY, JSON.stringify(a))
+export const isLoggedIn = () => Boolean(getAuth()?.access)
+export function logout() {
+  const a = getAuth()
+  if (a?.access) fetch(`${BASE}/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${a.access}` } }).catch(() => {})
+  ;['scq.auth', 'scq.student.profile', 'scq.employee.profile', 'scq.student.active-ticket'].forEach((k) => window.localStorage.removeItem(k))
+  window.sessionStorage.clear()
+}
+
+async function refresh() {
+  const a = getAuth()
+  if (!a?.refresh) return false
+  const r = await fetch(`${BASE}/auth/refresh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: a.refresh }) })
+  if (!r.ok) return false
+  const t = await r.json()
+  setAuth({ ...a, access: t.access_token, refresh: t.refresh_token })
+  return true
+}
+
+export async function request(path, { method = 'GET', body, form, raw = false, retry = true } = {}) {
+  const headers = {}
+  const a = getAuth()
+  if (a?.access) headers.Authorization = `Bearer ${a.access}`
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  let res
+  try {
+    res = await fetch(`${BASE}${path}`, { method, headers, body: form ?? (body !== undefined ? JSON.stringify(body) : undefined) })
+  } catch {
+    throw new ApiError(0, 'تعذّر الاتصال بالخادم. تأكد من الإنترنت وحاول مرة أخرى.')
+  }
+  if (res.status === 401 && retry && a?.refresh && await refresh()) return request(path, { method, body, form, raw, retry: false })
+  if (!res.ok) {
+    let msg = 'حدث خطأ غير متوقع'
+    try { const j = await res.json(); msg = typeof j.detail === 'string' ? j.detail : msg } catch { /* ignore */ }
+    throw new ApiError(res.status, msg)
+  }
+  if (raw) return res
+  if (res.status === 204) return null
+  const text = await res.text()
+  return text ? JSON.parse(text) : null
+}
+
+// ------------------------------------------------------------ الحسابات
+const digits = (s) => String(s || '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).trim()
+export const normalizeDigits = digits
+
+export async function login(identifier, password, remember = false) {
+  const id = digits(identifier)
+  const t = await request('/auth/login', { method: 'POST', body: { identifier: id.includes('@') ? id : id, password, remember } })
+  setAuth({ access: t.access_token, refresh: t.refresh_token })
+  return me()
+}
+
+export async function me() {
+  const u = await request('/auth/me')
+  const profile = { id: u.id, role: u.role, name: u.full_name, email: u.email, code: u.code, studyYear: u.academic_year, department: u.department, departmentId: u.department_id }
+  window.localStorage.setItem(u.role === 'student' ? 'scq.student.profile' : 'scq.employee.profile', JSON.stringify(profile))
+  window.sessionStorage.setItem(u.role === 'student' ? 'scq.student.name' : 'scq.employee.name', u.full_name)
+  return profile
+}
+
+export async function registerStudent({ code, nationalId, email, password, confirm, division, academicYear }) {
+  const t = await request('/auth/student/register', { method: 'POST', body: { code: digits(code), national_id: digits(nationalId), email, password, confirm_password: confirm, accept_terms: true, division, academic_year: academicYear } })
+  setAuth({ access: t.access_token, refresh: t.refresh_token })
+  return me()
+}
+
+export async function registerStaff({ name, nationalId, jobCode, email, password, confirm, jobTitle, departmentId }) {
+  const t = await request('/auth/staff/register', { method: 'POST', body: { full_name: name, national_id: digits(nationalId), job_code: jobCode, email, password, confirm_password: confirm, accept_terms: true, job_title: jobTitle, department_id: departmentId } })
+  if (t.status === 'pending_approval') return { pending: true, detail: t.detail }
+  setAuth({ access: t.access_token, refresh: t.refresh_token })
+  return me()
+}
+
+export const forgotPassword = (nationalId) => request('/auth/password/forgot', { method: 'POST', body: { national_id: digits(nationalId) } })
+export const resetPassword = (token, newPassword) => request('/auth/password/reset', { method: 'POST', body: { token, new_password: newPassword } })
+
+// ------------------------------------------------------------ الكتالوج (الأقسام الستة × 6 معاملات، نفس ترتيب الواجهة)
+export const DEPT_SLUGS = ['student-success', 'treasury', 'registration', 'youth', 'graduate', 'clinic']
+export const TX_IDS = {
+  'student-success': ['graduation-statement', 'enrollment-certificate', 'university-card', 'military-deferment', 'clearance', 'record-update'],
+  treasury: ['annual-fees', 'certificate-fees', 'transfer-fees', 'training-fees', 'postgraduate-fees', 'card-fees'],
+  registration: ['course-registration', 'schedule-conflict', 'grades-statement', 'overload', 'advisor', 'program-transfer'],
+  youth: ['social-support', 'trips', 'sports', 'arts', 'initiatives', 'sports-certificate'],
+  graduate: ['research-plan', 'postgrad-enrollment', 'thesis-committee', 'turnitin', 'scholarships', 'research-data'],
+  clinic: ['medical-exam', 'health-card', 'medical-excuse', 'dental', 'eye-clinic', 'specialist-clinic'],
+}
+let catalogCache = null
+export async function loadCatalog(force = false) {
+  if (!catalogCache || force) catalogCache = request('/catalog/departments').catch((e) => { catalogCache = null; throw e })
+  return catalogCache
+}
+export const loadSummary = () => request('/catalog/summary')
+export async function resolveService(deptSlug, txId) {
+  const deps = await loadCatalog()
+  const d = deps[DEPT_SLUGS.indexOf(deptSlug)]
+  const s = d?.services?.[(TX_IDS[deptSlug] || []).indexOf(txId)]
+  if (!d || !s) throw new ApiError(404, 'الخدمة غير موجودة في النظام')
+  return { dept: d, svc: s }
+}
+
+// ------------------------------------------------------------ الحجز
+const ar = (n) => Number(n).toLocaleString('ar-EG')
+const timeLabel = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); const p = h >= 12 ? 'م' : 'ص'; return `${ar(h % 12 || 12)}:${ar(String(m).padStart(2, '0')).padStart(2, '٠')} ${p}` }
+const loadLabel = (w) => (w === 0 ? 'منخفض جدًا' : w <= 5 ? 'منخفض' : w <= 10 ? 'متوسط' : 'مرتفع')
+
+export async function buildBookingData(deptSlug, txId) {
+  const { dept, svc } = await resolveService(deptSlug, txId)
+  const [days, counters, live] = await Promise.all([
+    request(`/catalog/services/${svc.id}/days?days=7`),
+    request(`/catalog/services/${svc.id}/counters`),
+    request(`/catalog/departments/${dept.id}/live`),
+  ])
+  const withSlots = await Promise.all(days.map(async (d) => ({ d, slots: d.available_slots > 0 ? await request(`/catalog/services/${svc.id}/slots?date=${d.date}`) : [] })))
+  const chosen = withSlots.filter((x) => x.slots.length).slice(0, 5)
+  const dates = (chosen.length ? chosen : withSlots.slice(0, 4)).map(({ d, slots }) => {
+    const dt = new Date(`${d.date}T12:00:00`)
+    const full = !slots.some((s) => s.available)
+    return {
+      id: d.date, weekday: dt.toLocaleDateString('ar-EG', { weekday: 'long' }), day: ar(dt.getDate()),
+      month: dt.toLocaleDateString('ar-EG', { month: 'long' }), shortMonth: dt.toLocaleDateString('ar-EG', { month: 'short' }),
+      availabilityLabel: full ? 'مكتمل' : 'متاح للحجز',
+      availabilityMessage: 'عذرًا، لا يوجد موعد متاح حاليًا لهذه الخدمة',
+      availabilityDescription: 'جميع الفترات اكتملت في هذا اليوم. اختر أقرب موعد متاح للمتابعة.',
+      statusLabel: 'لا توجد فترات متاحة في اليوم المحدد',
+      slots: slots.map((s) => ({ id: s.start, label: timeLabel(s.start), available: s.available, recommended: s.recommended })),
+    }
+  })
+  const auto = { id: 'auto', name: 'أي شباك متاح (توزيع تلقائي)', department: dept.name, waiting: live.waiting, averageMinutes: Math.round(live.avg_service_minutes), load: loadLabel(live.waiting), available: true }
+  const real = counters.map((c) => ({ id: String(c.id), name: c.name, department: c.operator ? `الموظف: ${c.operator}` : dept.name, waiting: c.waiting, averageMinutes: c.avg_wait_minutes, load: loadLabel(c.waiting), available: c.status !== 'closed', backendId: c.id }))
+  const rec = counters.find((c) => c.recommended && c.status !== 'closed')
+  const pct = live.congestion_percent
+  return {
+    serviceInfo: { expectedDuration: `${ar(svc.avg_minutes)} دقائق`, location: dept.location || dept.name, fee: `${ar(svc.fee)} ج.م`, paymentMethod: svc.payment_note || 'يُحدد عند الشباك' },
+    crowd: { percentage: pct, label: pct >= 70 ? 'مرتفع' : pct >= 35 ? 'متوسط' : 'منخفض', summary: 'مؤشر الازدحام الحالي لهذا القسم.', waitingStudents: live.waiting, averageMinutes: Math.round(live.avg_service_minutes), activeWindows: live.active_counters },
+    smartRouting: { enabled: true, recommendation: rec ? 'التوجيه الذكي رشّح أسرع شباك متاح.' : 'لا توجد شبابيك مفتوحة الآن؛ سيتم توزيع دورك تلقائيًا.', recommendedWindowId: rec ? String(rec.id) : 'auto' },
+    dates, windows: [auto, ...real], backend: { serviceId: svc.id, departmentId: dept.id },
+  }
+}
+
+const UPLOAD_NOTE = 'تُستكمل بيانات هذا البند عند الشباك'
+export async function createRequestWithFiles(svc, files = {}, transactionId) {
+  // البيانات الإلزامية «داخل الطلب» تُستكمل عند الشباك (الواجهة لا تجمعها بعد)
+  const fields = {}
+  svc.required_documents.filter((d) => d.method === 'data' && d.requirement === 'mandatory').forEach((d) => { fields[d.name] = UPLOAD_NOTE })
+  const req = await request('/requests', { method: 'POST', body: { service_id: svc.id, note: '', fields } })
+  const uploadDocs = svc.required_documents.filter((d) => d.method === 'upload')
+  const idDoc = uploadDocs[0]
+  const others = uploadDocs.slice(1)
+  for (const [key, file] of Object.entries(files)) {
+    if (!(file instanceof Blob)) continue
+    const m = key.match(new RegExp(`^${transactionId}-doc-(\\d+)`))
+    const target = key.startsWith('national-id') ? idDoc : m ? others[Number(m[1])] : null
+    const form = new FormData()
+    form.append('file', file, file.name)
+    if (target) form.append('required_document_id', String(target.id))
+    await request(`/requests/${req.id}/documents`, { method: 'POST', form })
+  }
+  return req
+}
+
+export async function bookTicket({ bookingData, appointment, files, transactionId, deptSlug }) {
+  const { svc } = await resolveService(deptSlug, transactionId)
+  await createRequestWithFiles(svc, files, transactionId)
+  const win = appointment.window
+  const body = { service_id: svc.id }
+  if (win?.backendId) body.counter_id = win.backendId
+  if (appointment.date?.id && appointment.slot?.id) { body.slot_date = appointment.date.id; body.slot_time = appointment.slot.id }
+  const t = await request('/tickets', { method: 'POST', body })
+  const live = await request(`/tickets/${t.id}/live`).catch(() => null)
+  const rec = ticketRecord(t, { svc, appointment })
+  rec.ticket = ticketView(t, live)
+  return rec
+}
+
+// شكل التذكرة الذي تعرضه الشاشات (ticket.number / reference / progressPercent ...)
+export function ticketView(t, live) {
+  return {
+    id: t.id, number: t.number, queueNumber: t.number, reference: t.ref, status: t.status, position: t.position,
+    windowLabel: t.counter_name || 'أي شباك متاح', qrToken: t.qr_token, arrived: t.arrived, canRate: t.can_rate,
+    estimatedMinutes: t.estimated_minutes, estimatedRange: t.estimated_range, scheduledFor: t.scheduled_for,
+    servingNumber: live?.now_serving?.[0]?.number, progressPercent: live?.progress_percent ?? 0,
+    nextNumber: live?.next_number, previousNumber: live?.previous_number,
+  }
+}
+function ticketRecord(t, ctx = {}) {
+  const rec = { ticket: ticketView(t), ...ctx, svc: undefined, arrivalConfirmed: t.arrived, serviceName: t.service_name }
+  window.localStorage.setItem('scq.student.active-ticket', JSON.stringify(rec))
+  return rec
+}
+export async function currentTicket() {
+  const t = await request('/tickets/current')
+  if (!t) { window.localStorage.removeItem('scq.student.active-ticket'); return null }
+  const live = await request(`/tickets/${t.id}/live`).catch(() => null)
+  let cached = null
+  try { cached = JSON.parse(window.localStorage.getItem('scq.student.active-ticket') || 'null') } catch { cached = null }
+  const rec = { ...(cached || {}), ticket: ticketView(t, live), arrivalConfirmed: t.arrived, serviceName: t.service_name, live }
+  window.localStorage.setItem('scq.student.active-ticket', JSON.stringify(rec))
+  return rec
+}
+export const cancelTicket = async (id) => { await request(`/tickets/${id}/cancel`, { method: 'POST' }); window.localStorage.removeItem('scq.student.active-ticket') }
+export const arriveTicket = (id, code) => request(`/tickets/${id}/arrive`, { method: 'POST', body: { code } })
+export async function ticketQrUrl(id) {
+  const r = await request(`/tickets/${id}/qr.png`, { raw: true })
+  return URL.createObjectURL(await r.blob())
+}
+export const rateTicket = (id, stars, comment) => request(`/tickets/${id}/rating`, { method: 'POST', body: { stars, comment } })
+export const loadNotifications = () => request('/notifications?limit=20')
+
+// ------------------------------------------------------------ الموظف
+export const myCounter = () => request('/counters/mine')
+export const listCounters = () => request('/counters')
+export const openCounter = (id) => request(`/counters/${id}/open`, { method: 'POST' })
+export const closeCounter = (id) => request(`/counters/${id}/close`, { method: 'POST' })
+export const pauseCounter = (id) => request(`/counters/${id}/pause`, { method: 'POST' })
+export const resumeCounter = (id) => request(`/counters/${id}/resume`, { method: 'POST' })
+export const callNext = (id) => request(`/counters/${id}/call-next`, { method: 'POST' })
+export const callTicket = (cid, tid) => request(`/counters/${cid}/call/${tid}`, { method: 'POST' })
+export const counterQueue = (id, filter = 'all', q = '') => request(`/counters/${id}/queue?filter=${filter}${q ? `&q=${encodeURIComponent(q)}` : ''}`)
+export const serveTicket = (id, qrToken) => request(`/tickets/${id}/serve`, { method: 'POST', body: { qr_token: qrToken } })
+export const finishTicket = (id) => request(`/tickets/${id}/finish`, { method: 'POST', body: {} })
+export const absentTicket = (id) => request(`/tickets/${id}/absent`, { method: 'POST' })
+export const recallTicket = (id) => request(`/tickets/${id}/recall`, { method: 'POST' })
+export const todayStats = (counterId) => request(`/stats/today${counterId ? `?counter_id=${counterId}` : ''}`)
