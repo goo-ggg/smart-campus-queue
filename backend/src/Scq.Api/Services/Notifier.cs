@@ -43,7 +43,9 @@ public class Mailer(IOptions<ScqOptions> opt, ILogger<Mailer> log)
         {
             using var c = new SmtpClient(o.SmtpHost, o.SmtpPort) { EnableSsl = true };
             if (!string.IsNullOrEmpty(o.SmtpUser)) c.Credentials = new NetworkCredential(o.SmtpUser, o.SmtpPassword);
-            await c.SendMailAsync(new MailMessage(o.SmtpFrom ?? o.SmtpUser!, to, subject, body));
+            using var m = new MailMessage(o.SmtpFrom ?? o.SmtpUser!, to, subject, body)
+            { BodyEncoding = System.Text.Encoding.UTF8, SubjectEncoding = System.Text.Encoding.UTF8, HeadersEncoding = System.Text.Encoding.UTF8 };   // العربي يوصل سليم
+            await c.SendMailAsync(m);
         }
         catch (Exception e) { log.LogError(e, "email failed"); }   // البريد لا يوقف النظام
     }
