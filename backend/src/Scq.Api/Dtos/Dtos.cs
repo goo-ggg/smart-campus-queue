@@ -26,6 +26,12 @@ public class StudentRegisterIn : PasswordsIn
     [MaxLength(160)] public string? Division { get; set; }
 }
 
+public class AdminResetPasswordIn
+{
+    [Required, NationalId] public string NationalId { get; set; } = "";
+    [Required, Password] public string NewPassword { get; set; } = "";
+}
+
 public class StaffRegisterIn : PasswordsIn
 {
     [Required, MinLength(5), MaxLength(200)] public string FullName { get; set; } = "";

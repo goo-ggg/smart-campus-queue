@@ -242,6 +242,21 @@ public class AdminController(AppDbContext db, Audit audit, Importer importer, Vi
         return Ok(new { id = t.Id, is_active = t.IsActive });
     }
 
+    /// <summary>الأدمن يعيّن كلمة مرور جديدة لمستخدم نسيها (بالرقم القومي)، ويطرده من كل الجلسات.</summary>
+    [HttpPost("users/reset-password"), Authorize(Roles = Roles.Admin)]
+    public IActionResult ResetPassword(AdminResetPasswordIn b)
+    {
+        var t = db.Users.FirstOrDefault(x => x.NidHash == sec.HashNid(b.NationalId.Trim()))
+            ?? throw new AppError(404, "لا يوجد حساب بهذا الرقم القومي");
+        if (t.Role == Role.Admin && t.Id != Me.Id) throw new AppError(403, "لا يمكن تغيير كلمة مرور أدمن آخر");
+        t.PasswordHash = SecurityService.HashPassword(b.NewPassword);
+        t.FailedAttempts = 0; t.LockedUntil = null;
+        if (t.Id != Me.Id) t.TokenVersion++;   // يطرد المستخدم من جلساته (إلا الأدمن نفسه)
+        audit.Log(Me, "reset_password", "user", t.Id);
+        db.SaveChanges();
+        return Ok(new { id = t.Id, name = t.FullName, role = t.Role.ToString().ToLowerInvariant() });
+    }
+
     [HttpGet("audit"), Authorize(Roles = Roles.Admin)]
     public IActionResult AuditLogs(int limit = 100, int offset = 0) =>
         Ok(db.AuditLogs.OrderByDescending(a => a.Id).Skip(offset).Take(Math.Min(limit, 500))

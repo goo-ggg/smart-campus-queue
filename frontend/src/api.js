@@ -354,3 +354,5 @@ export function queueEntriesFromLive(t, live, arrived) {
 // ---- استيراد الكشوف (أدمن فقط)
 export const importStudents = (year, file) => { const form = new FormData(); form.append('file', file, file.name); return request(`/admin/students/import?year=${year}`, { method: 'POST', form }) }
 export const importStaff = (file) => { const form = new FormData(); form.append('file', file, file.name); return request('/admin/staff/import', { method: 'POST', form }) }
+export const adminResetPassword = (nationalId, newPassword) =>
+  request('/admin/users/reset-password', { method: 'POST', body: { national_id: digits(nationalId), new_password: newPassword } })
