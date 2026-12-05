@@ -128,6 +128,8 @@ if (cfg.GetValue("Scq:AutoMigrate", false))
     if (db.Database.IsSqlite()) db.Database.EnsureCreated(); else db.Database.Migrate();
 }
 
+Bootstrap.Run(app.Services, cfg);
+
 app.Use(async (ctx, next) =>   // أخطاء المنطق → {"detail": "..."} برمزها
 {
     try { await next(); }

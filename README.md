@@ -57,3 +57,23 @@ SCQ_TEST_AI_URL=http://localhost:8001 dotnet test               # 56 مع خدم
 
 ملفات كشوف الطلاب (Excel) لا تُرفع على GitHub لأنها تحتوي أرقامًا قومية؛ تُوضع يدويًا في `backend/data/`.
 الرقم القومي لا يُخزَّن أبدًا: بصمة SHA-256 مع pepper + آخر 4 أرقام فقط.
+
+## النشر بدون ترمنال (Render + Neon + Vercel)
+1. **قاعدة البيانات:** مشروع PostgreSQL على Neon، وانسخ الاتصال بصيغة Npgsql:
+   `Host=...;Database=...;Username=...;Password=...;SSL Mode=Require`.
+2. **الباك على Render:** Web Service من الريبو، Runtime = Docker، Dockerfile Path = `backend/Dockerfile`، Docker Context = `.`.
+   متغيرات البيئة:
+   | المتغير | القيمة |
+   |---|---|
+   | `ConnectionStrings__Default` | اتصال Neon |
+   | `Scq__JwtSecret` | نص سري طويل (32+ حرف) |
+   | `Scq__NidPepper` | نص سري ثابت — **لا يتغير بعد استيراد الطلبة** |
+   | `Scq__AutoMigrate` | `true` |
+   | `Scq__AutoSeed` | `true` (ينشئ الأقسام والخدمات عند أول تشغيل) |
+   | `Scq__BootstrapAdminNid` / `Scq__BootstrapAdminPassword` | رقم قومي (14 رقم) وكلمة مرور (8+) لأول أدمن |
+   | `Scq__CorsOrigins` / `Scq__FrontendUrl` | رابط موقع Vercel |
+   | `Scq__AiUrl` | اختياري (خدمة الذكاء الاصطناعي) |
+   | `PORT` | `8000` |
+3. **الفرونت على Vercel:** Root Directory = `frontend`، و`VITE_API_URL` = رابط الباك HTTPS.
+4. ادخل بحساب الأدمن، وارفع كشوف الطلبة والموظفين عبر `POST /admin/students/import?year=1` و`POST /admin/staff/import`.
+5. بعد تجهيز أول أدمن احذف `Scq__BootstrapAdminPassword` من الإعدادات.
