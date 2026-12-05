@@ -43,6 +43,8 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
   const ups = p.locator('input[type=file][id^="upload-national-id"]');
   console.log('upload inputs:', await ups.count());
   for (let i = 0; i < await ups.count(); i++) await ups.nth(i).setInputFiles({ name: `id${i}.png`, mimeType: 'image/png', buffer: png });
+  const dataInputs = p.locator('section[aria-label="بيانات الطلب"] input[type=text]');
+  for (let i = 0; i < await dataInputs.count(); i++) await dataInputs.nth(i).fill('بيانات اختبار');
   await p.waitForTimeout(300); await shot('05-docs');
   await p.locator('.documents-continue').click();
   await p.waitForURL('**/booking/**', { timeout: 8000 }).catch(() => {});

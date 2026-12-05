@@ -16,6 +16,7 @@ public static class Json
         o.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
         o.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower));
         o.Converters.Add(new TimeOnlyFlexible());
+        o.Converters.Add(new UtcDateTime());
         o.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;   // العربية تظهر كما هي
         o.DefaultIgnoreCondition = JsonIgnoreCondition.Never;
         return o;
@@ -30,4 +31,12 @@ public class TimeOnlyFlexible : JsonConverter<TimeOnly>
         TimeOnly.TryParseExact(r.GetString(), Formats, System.Globalization.CultureInfo.InvariantCulture,
             System.Globalization.DateTimeStyles.None, out var v) ? v : throw new JsonException("صيغة الوقت HH:MM");
     public override void Write(Utf8JsonWriter w, TimeOnly v, JsonSerializerOptions o) => w.WriteStringValue(v.ToString("HH:mm:ss"));
+}
+
+/// <summary>كل أوقات النظام مخزنة UTC؛ القاعدة بترجعها بدون نوع فبنكتبها دايمًا بـ Z علشان المتصفح يحوّلها لتوقيت القاهرة صح.</summary>
+public class UtcDateTime : JsonConverter<DateTime>
+{
+    public override DateTime Read(ref Utf8JsonReader r, Type t, JsonSerializerOptions o) => r.GetDateTime();
+    public override void Write(Utf8JsonWriter w, DateTime v, JsonSerializerOptions o) =>
+        w.WriteStringValue(v.Kind == DateTimeKind.Local ? v.ToUniversalTime() : DateTime.SpecifyKind(v, DateTimeKind.Utc));
 }
