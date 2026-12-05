@@ -1,13 +1,16 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import Navbar from '../components/layout/Navbar.jsx'
 import logo from '../assets/smart-campus-queue-logo.png'
+import { getProfile, logout as apiLogout, updateProfile } from '../api.js'
 import './EmployeeAccountPage.css'
 
 const profileKey = 'scq.employee.profile'
 const notificationsKey = 'scq.employee.account-notifications'
 const notificationDefaults = { call: true, transfer: true, queue: true, report: true }
+
+const prefKeys = { call: 'sound_on_call', transfer: 'transfer_alert', queue: 'peak_alert', report: 'daily_report_email' }
 
 function readEmployee() {
   try { return JSON.parse(window.localStorage.getItem(profileKey) || '{}') } catch { return {} }
@@ -20,15 +23,26 @@ function readNotifications() {
 export default function EmployeeAccountPage() {
   const location = useLocation()
   const navigate = useNavigate()
+  const [server, setServer] = useState(null)
+  const [error, setError] = useState('')
   const employee = useMemo(() => {
     const stored = readEmployee()
     const passed = location.state?.employee || {}
-    return { ...stored, ...passed, name: passed.name || stored.name || window.sessionStorage.getItem('scq.employee.name') || 'الموظف' }
-  }, [location.state?.employee])
+    const base = { ...stored, ...passed, name: passed.name || stored.name || window.sessionStorage.getItem('scq.employee.name') || 'الموظف' }
+    if (!server) return base
+    return { ...base, name: server.full_name, email: server.email, phone: server.phone, jobTitle: server.job_title, department: server.department, jobCode: server.job_code, employeeId: server.job_code, windowName: server.current_counter?.name || base.windowName }
+  }, [location.state?.employee, server])
   const [photo, setPhoto] = useState(employee.photo || '')
   const [phone, setPhone] = useState(employee.phone || employee.phoneNumber || '')
   const [notifications, setNotifications] = useState(readNotifications)
   const [saved, setSaved] = useState(false)
+  useEffect(() => {
+    getProfile().then((p) => {
+      setServer(p); setPhone(p.phone || '')
+      setNotifications((n) => Object.fromEntries(Object.keys(n).map((k) => [k, p.prefs?.[prefKeys[k]] ?? n[k]])))
+      window.localStorage.setItem(profileKey, JSON.stringify({ ...readEmployee(), name: p.full_name, email: p.email, phone: p.phone }))
+    }).catch((e) => setError(e.message))
+  }, [])
   const [logoutOpen, setLogoutOpen] = useState(false)
   const value = (field) => field || 'غير مسجل'
 
@@ -60,15 +74,20 @@ export default function EmployeeAccountPage() {
     event.target.value = ''
   }
 
-  const saveChanges = () => {
-    const next = { ...readEmployee(), ...employee, phone: phone.trim(), photo }
-    window.localStorage.setItem(profileKey, JSON.stringify(next))
-    window.localStorage.setItem(notificationsKey, JSON.stringify(notifications))
-    setSaved(true)
+  const saveChanges = async () => {
+    setError('')
+    try {
+      const prefs = Object.fromEntries(Object.entries(prefKeys).map(([k, v]) => [v, Boolean(notifications[k])]))
+      const p = await updateProfile({ phone: phone.trim(), prefs })
+      setServer(p)
+      window.localStorage.setItem(profileKey, JSON.stringify({ ...readEmployee(), ...employee, phone: p.phone || '', photo }))
+      window.localStorage.setItem(notificationsKey, JSON.stringify(notifications))
+      setSaved(true)
+    } catch (e) { setError(e.message) }
   }
 
   const logout = () => {
-    window.sessionStorage.removeItem('scq.employee.name')
+    apiLogout()
     setLogoutOpen(true)
   }
 
@@ -132,6 +151,7 @@ export default function EmployeeAccountPage() {
       </div>
 
       <section className="employee-account-actions">
+        {error && <p role="alert" style={{ color: '#c0392b' }}>{error}</p>}
         <button className="employee-account-save" type="button" onClick={saveChanges}><i className="bi bi-floppy" /> حفظ التغييرات</button>
         <button className="employee-account-logout" type="button" onClick={logout}><i className="bi bi-box-arrow-right" /> تسجيل الخروج من الحساب</button>
         <small><i className="bi bi-info-circle" /> تُحفظ الإعدادات وتُوثق في سجل العمل، وتُراجع إدارة الموارد البشرية طلبات تحديث البيانات الوظيفية.</small>

@@ -42,6 +42,7 @@ function AppContent() {
         <Route path="/employee/requests" element={<EmployeeRequestsPage />} />
         <Route path="/student/forgot-password" element={<ForgotPasswordPage mode="student" />} />
         <Route path="/employee/forgot-password" element={<ForgotPasswordPage mode="employee" />} />
+        <Route path="/reset-password" element={<ForgotPasswordPage mode="student" />} />
         <Route path="/student/account" element={<StudentAccountPage />} />
         <Route path="/student/home" element={<StudentHomePage />} />
         <Route path="/student/profile" element={<StudentProfilePage />} />

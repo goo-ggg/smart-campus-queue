@@ -316,3 +316,9 @@ export function requestView(r) {
 // ---- الدعم الفني
 export const openSupportTicket = ({ category, priority, description }) => request('/support/tickets', { method: 'POST', body: { category, priority, description } })
 export const supportPriority = { 'عادية': 'normal', 'متوسطة': 'medium', 'عاجلة': 'urgent' }
+
+export const changePassword = (oldPassword, newPassword) => request('/auth/password/change', { method: 'POST', body: { old_password: oldPassword, new_password: newPassword } })
+
+// ---- الملف الشخصي
+export const getProfile = () => request('/profile')
+export const updateProfile = (body) => request('/profile', { method: 'PATCH', body })

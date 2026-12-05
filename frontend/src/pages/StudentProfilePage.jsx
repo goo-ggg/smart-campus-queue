@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import Navbar from '../components/layout/Navbar.jsx'
+import { getProfile, logout as apiLogout, updateProfile } from '../api.js'
 import logo from '../assets/smart-campus-queue-logo.png'
 import './StudentProfilePage.css'
 
@@ -15,21 +16,48 @@ function readProfile() {
 export default function StudentProfilePage() {
   const location = useLocation()
   const navigate = useNavigate()
+  const [server, setServer] = useState(null)
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState({ phone: '', email: '', division: '' })
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState(null)
+  useEffect(() => {
+    getProfile().then((p) => {
+      setServer(p)
+      setNotificationsEnabled(p.prefs?.near_turn !== false)
+      window.localStorage.setItem(profileStorageKey, JSON.stringify({ ...readProfile(), name: p.full_name, email: p.email, phone: p.phone, studentCode: p.code }))
+    }).catch((e) => setMessage({ tone: 'error', text: e.message }))
+  }, [])
   const profile = useMemo(() => {
     const saved = readProfile()
     const passed = location.state?.student || {}
-    return { ...saved, ...passed, name: passed.name || saved.name || window.sessionStorage.getItem('scq.student.name') || 'الطالب' }
-  }, [location.state?.student])
+    const base = { ...saved, ...passed, name: passed.name || saved.name || window.sessionStorage.getItem('scq.student.name') || 'الطالب' }
+    if (!server) return base
+    return {
+      ...base, name: server.full_name, nationalId: server.national_id_masked, birthDate: server.birth_date, phone: server.phone, email: server.email,
+      department: server.division, studyYear: server.academic_year ? `الفرقة ${Number(server.academic_year).toLocaleString('ar-EG')}` : '', studentCode: server.code,
+      academicAdvisor: server.advisor, academicStatus: server.enrollment_status,
+    }
+  }, [location.state?.student, server])
   const [profilePhoto, setProfilePhoto] = useState(profile.photo || '')
   const [notificationsEnabled, setNotificationsEnabled] = useState(() => window.localStorage.getItem(notificationStorageKey) !== 'false')
   const [logoutModalOpen, setLogoutModalOpen] = useState(false)
   const display = (value) => value || 'غير مسجل'
 
-  const toggleNotifications = () => {
-    setNotificationsEnabled((enabled) => {
-      window.localStorage.setItem(notificationStorageKey, String(!enabled))
-      return !enabled
-    })
+  const toggleNotifications = async () => {
+    const next = !notificationsEnabled
+    setNotificationsEnabled(next)
+    window.localStorage.setItem(notificationStorageKey, String(next))
+    try { await updateProfile({ prefs: { near_turn: next } }) } catch (e) { setNotificationsEnabled(!next); setMessage({ tone: 'error', text: e.message }) }
+  }
+  const startEdit = () => { setDraft({ phone: server?.phone || '', email: server?.email || '', division: server?.division || '' }); setMessage(null); setEditing(true) }
+  const saveEdit = async () => {
+    setSaving(true); setMessage(null)
+    try {
+      const body = { phone: draft.phone.trim(), email: draft.email.trim() || undefined, division: draft.division.trim() || undefined }
+      const p = await updateProfile(body)
+      setServer(p); setEditing(false); setMessage({ tone: 'ok', text: 'تم حفظ بياناتك.' })
+    } catch (e) { setMessage({ tone: 'error', text: e.message }) } finally { setSaving(false) }
   }
 
   const uploadProfilePhoto = (event) => {
@@ -55,7 +83,7 @@ export default function StudentProfilePage() {
   }
 
   const logout = () => {
-    window.sessionStorage.removeItem('scq.student.name')
+    apiLogout()
     setLogoutModalOpen(true)
   }
 
@@ -74,17 +102,21 @@ export default function StudentProfilePage() {
             <div className="student-profile-field student-profile-field--wide"><small>الاسم رباعي</small><strong>{profile.name}</strong></div>
             <div className="student-profile-field student-profile-field--wide"><small>رقم الهوية الشخصية</small><strong className="student-profile-field__number">{display(profile.nationalId)}</strong></div>
             <div className="student-profile-field student-profile-field--wide"><small>تاريخ الميلاد / العمر</small><strong><i className="bi bi-calendar3" /> {display(profile.birthDate || profile.dateOfBirth)}</strong></div>
-            <div className="student-profile-field student-profile-field--wide"><small>رقم الهاتف</small><strong>{display(profile.phone || profile.phoneNumber)}</strong></div>
-            <div className="student-profile-field student-profile-field--wide"><small>البريد الإلكتروني الجامعي المسجل</small><strong className="student-profile-field__email">{display(profile.email)}</strong></div>
+            <div className="student-profile-field student-profile-field--wide"><small>رقم الهاتف</small>{editing ? <input dir="ltr" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} placeholder="01XXXXXXXXX" aria-label="رقم الهاتف" /> : <strong>{display(profile.phone || profile.phoneNumber)}</strong>}</div>
+            <div className="student-profile-field student-profile-field--wide"><small>البريد الإلكتروني الجامعي المسجل</small>{editing ? <input type="email" dir="ltr" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} placeholder="name@example.com" aria-label="البريد الإلكتروني" /> : <strong className="student-profile-field__email">{display(profile.email)}</strong>}</div>
+            <div className="student-profile-field student-profile-field--wide"><small>القسم / الشعبة الأكاديمية</small>{editing ? <input value={draft.division} onChange={(e) => setDraft({ ...draft, division: e.target.value })} placeholder="مثال: تكنولوجيا التعليم" aria-label="القسم" /> : <strong>{display(profile.department || profile.academicDepartment)}</strong>}</div>
           </div>
           <p className="student-profile-privacy"><i className="bi bi-info-circle" /> لا يتم مشاركة بياناتك الشخصية مع أي جهة خارج منظومة الجامعة.</p>
+          <div className="student-profile-edit" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 }}>
+            {editing ? <><button type="button" className="student-profile-notifications is-enabled" onClick={saveEdit} disabled={saving}>{saving ? 'جارٍ الحفظ…' : 'حفظ التعديلات'}</button><button type="button" className="student-profile-notifications" onClick={() => setEditing(false)}>إلغاء</button></> : <button type="button" className="student-profile-notifications" onClick={startEdit} disabled={!server}><i className="bi bi-pencil-square" /> تعديل البيانات</button>}
+            {message && <span role="status" style={{ color: message.tone === 'ok' ? '#1e8e5a' : '#c0392b' }}>{message.text}</span>}
+          </div>
         </section>
 
         <section className="student-profile-card student-profile-card--academic">
           <header className="student-profile-card__heading"><span className="student-profile-card__icon"><i className="bi bi-journal-bookmark" /></span><div><h2>البيانات الأكاديمية والقيد</h2><p>بياناتك الدراسية داخل كلية التربية النوعية</p></div><span className="student-profile-enrolled">بيانات التسجيل <i /></span></header>
           <div className="student-profile-fields">
             <div className="student-profile-field student-profile-field--wide"><small>الكلية والجامعة</small><strong>كلية التربية النوعية • جامعة المنصورة</strong></div>
-            <div className="student-profile-field student-profile-field--wide"><small>القسم / الشعبة الأكاديمية</small><strong>{display(profile.department || profile.academicDepartment)}</strong></div>
             <div className="student-profile-field"><small>الفرقة الدراسية</small><strong>{display(profile.studyYear || profile.academicYear)}</strong></div>
             <div className="student-profile-field"><small>كود الطالب</small><strong>{display(profile.studentCode || profile.universityId)}</strong></div>
             <div className="student-profile-field student-profile-field--wide"><small>المستشار الأكاديمي</small><strong>{display(profile.academicAdvisor || profile.advisorName)}</strong></div>
