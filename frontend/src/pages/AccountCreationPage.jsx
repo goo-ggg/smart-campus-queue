@@ -206,7 +206,7 @@ export default function AccountCreationPage({ mode = 'student' }) {
                   if (event.target.checked) setErrors((current) => ({ ...current, policy: '' }))
                   else if (submitted) setErrors((current) => ({ ...current, policy: 'يجب الموافقة على سياسة الاستخدام لإكمال التسجيل.' }))
                 }} aria-label="أقر بصحة البيانات وأوافق على السياسة" aria-invalid={Boolean(errors.policy)} />
-                <span>أقر بصحة البيانات المسجلة وأوافق على <Link to="/policies" state={{ from: isEmployee ? '/employee/register' : '/student/account' }}>سياسة الاستخدام واللوائح الإدارية</Link> لمنظومة الحرم الذكي بجامعة المنصورة.</span>
+                <span>أقر بصحة البيانات المسجلة وأوافق على <Link to="/policies" target="_blank" rel="noopener noreferrer" state={{ from: isEmployee ? '/employee/register' : '/student/account' }}>سياسة الاستخدام واللوائح الإدارية</Link> لمنظومة الحرم الذكي بجامعة المنصورة.</span>
               </div>
               {errors.policy && <small className="registration-policy__error" role="alert">{errors.policy}</small>}
               {serverError && <small className="registration-policy__error" role="alert">{serverError}</small>}
