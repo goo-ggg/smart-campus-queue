@@ -693,3 +693,52 @@
 
 .employee-queue-toast.is-danger { border-color: #ffc8c8; background: #fff3f3; color: #c91c23; }
 .employee-queue-toast.is-danger i { color: #c91c23; }
+
+/* ===== تحسين شكل جدول الطابور وكارت التذكرة الحالية ===== */
+.employee-queue-table { gap: 0; padding: 6px; border: 1px solid #ece8fb; border-radius: 20px; background: linear-gradient(180deg, #fbfaff, #fff); box-shadow: 0 18px 40px -28px #3b1a9a55; }
+@media (min-width: 621px) {
+  .employee-queue-table__head { display: grid; grid-template-columns: 76px minmax(160px, 1fr) minmax(200px, 1.3fr) 140px 46px; gap: 10px; padding: 10px 13px; margin-bottom: 4px; border-radius: 14px;
+    background: linear-gradient(90deg, #f1edff, #faf8ff); color: #5b4a99; font-size: 12.5px; font-weight: 800; letter-spacing: .2px; }
+  .employee-queue-table__head > :nth-child(4) { text-align: center; }
+}
+@media (max-width: 1100px) and (min-width: 621px) { .employee-queue-table__head { grid-template-columns: 62px minmax(120px, 1fr) minmax(150px, 1.15fr) 110px 44px; gap: 7px; padding-inline: 9px; } }
+.employee-queue-table__row { margin: 0; border-radius: 14px; box-shadow: none; border-inline-start-width: 4px; transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+.employee-queue-table__row + .employee-queue-table__row { margin-top: 4px; }
+.employee-queue-table__row:nth-child(even of .employee-queue-table__row) { background: #fcfbff; }
+@media (hover: hover) { .employee-queue-table__row:hover { background: #f6f2ff; transform: translateX(-2px); box-shadow: 0 8px 20px -14px #4b05d566; } }
+.employee-queue-table__number { justify-self: center; padding: 6px 10px; border-radius: 10px; background: linear-gradient(135deg, #efe9ff, #f8f5ff); color: #3d10b8; font-size: 15px; letter-spacing: .3px; direction: ltr; }
+.employee-queue-table__row.is-priority .employee-queue-table__number { background: linear-gradient(135deg, #4b05d5, #8b5cf6); color: #fff; }
+.employee-queue-table__avatar { background: linear-gradient(135deg, #ede7ff, #ddd2ff); box-shadow: inset 0 0 0 1px #fff; }
+.employee-queue-table__student strong { font-size: 14px; color: #1d1840; }
+.employee-queue-table__student small { color: #85829c; }
+.employee-queue-table__status { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-weight: 800; }
+.employee-queue-table__status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.employee-queue-table__status.is-waiting { background: #ecfdf3; color: #15803d; }
+.employee-queue-table__status.is-called { background: #efe9ff; color: #4b05d5; }
+.employee-queue-table__status.is-priority { background: #fff1f2; color: #be123c; }
+.employee-queue-table__empty { margin: 0; padding: 28px 12px; text-align: center; color: #8b88a3; }
+@media (max-width: 620px) {
+  .employee-queue-table { padding: 6px; }
+  .employee-queue-table__row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "num student actions" "service service service" "timing timing timing"; gap: 8px; padding: 12px; border: 1px solid #eeeaf8; border-inline-start-width: 4px; }
+  .employee-queue-table__number { grid-area: num; font-size: 13px; padding: 5px 8px; }
+  .employee-queue-table__student { grid-area: student; }
+  .employee-queue-table__service { grid-area: service; padding: 8px 10px; border-radius: 10px; background: #f8f6ff; }
+  .employee-queue-table__timing { grid-area: timing; display: flex; justify-content: space-between; align-items: center; }
+  .employee-queue-table__actions { grid-area: actions; grid-column: 3 !important; grid-row: 1; }
+  .employee-queue-table__number { grid-column: 1; grid-row: 1; }
+  .employee-queue-table__student { grid-column: 2; grid-row: 1; }
+  .employee-queue-table__service { grid-column: 1 / -1 !important; grid-row: 2 !important; }
+  .employee-queue-table__timing { grid-column: 1 / -1 !important; grid-row: 3 !important; }
+}
+/* كارت التذكرة الحالية */
+.employee-queue-current__student > div span.is-warn { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+.employee-queue-current__empty { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 26px 12px; color: #6b6890; text-align: center; }
+.employee-queue-current__empty i { font-size: 28px; color: #8b5cf6; }
+.employee-queue-current__empty p { margin: 0; font-weight: 700; }
+.employee-queue-current.is-empty header { border-bottom: 0; }
+@media (max-width: 620px) {
+  .employee-queue-current__actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; grid-column: 1 / -1 !important; width: 100% !important; max-width: none !important; justify-self: stretch !important; }
+  .employee-queue-current__actions button { min-height: 48px; padding: 8px 10px !important; font-size: 13px !important; line-height: 1.35; white-space: normal; justify-content: center; }
+  .employee-queue-current__actions button { width: 100% !important; }
+  .employee-queue-current__actions button.is-primary, .employee-queue-current__actions button.is-danger { grid-column: 1 / -1; }
+}

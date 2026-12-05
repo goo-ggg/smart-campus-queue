@@ -9,6 +9,8 @@ export const toRow = (t) => ({
   department: `الفرقة ${ar(t.academic_year)}${t.division ? ` • ${t.division}` : ''}`, service: t.service_name,
   wait: `${ar(Math.max(1, Math.round(t.estimated_minutes ?? 0)))} دقائق`, time: fmtTime(t.created_at),
   status: t.status === 'waiting' ? 'waiting' : 'called', serving: t.status === 'serving', priority: Boolean(t.priority), transferred: Boolean(t.transferred),
+  enrollment: t.enrollment_status || '', docsCount: t.docs_count ?? 0, docsComplete: t.docs_complete !== false, callCount: t.call_count ?? 0,
+  calledAt: t.called_at, graceDeadline: t.grace_deadline,
 })
 
 export default function useCounterDesk() {
