@@ -2,19 +2,19 @@
 .booking-steps li { min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding-inline: 8px; color: #959caf; text-align: center; }
 .booking-steps li:not(:last-child)::after { content: ""; height: 2px; position: absolute; z-index: 0; top: 14px; right: 50%; width: 100%; background: #ece9f5; }
 .booking-steps li.is-complete::after { background: #6b39e4; }
-.booking-steps__number { width: 28px; height: 28px; flex: 0 0 28px; position: relative; z-index: 1; display: grid; place-items: center; border-radius: 50%; background: #f0eff8; color: #9298aa; font-size: 12px; font-weight: 800; }
+.booking-steps__number { width: 28px; height: 28px; flex: 0 0 28px; position: relative; z-index: 1; display: grid; place-items: center; border-radius: 50%; background: #f0eff8; color: #9298aa; font-size: 13.5px; font-weight: 800; }
 .booking-steps li.is-current .booking-steps__number { background: #6232df; color: #fff; box-shadow: 0 0 0 4px #6232df1a; }
 .booking-steps li.is-current .booking-steps__number i { color: #b8ff52; }
 .booking-steps li.is-complete .booking-steps__number { background: #e8fbd4; color: #598e1d; }
 .booking-steps__text { min-width: 0; display: grid; gap: 2px; }
-.booking-steps__text strong { overflow: hidden; color: #4b4a63; font-size: 12px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.booking-steps__text strong { overflow: hidden; color: #4b4a63; font-size: 13.5px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .booking-steps li.is-current .booking-steps__text strong { color: #5930ce; }
-.booking-steps__text small { color: #9da2b2; font-size: 10px; line-height: 1.4; }
+.booking-steps__text small { color: #9da2b2; font-size: 12.5px; line-height: 1.4; }
 @media (max-width: 680px) {
   .booking-steps { gap: 3px; margin-bottom: 12px; padding: 9px 5px; }
   .booking-steps li { justify-content: flex-start; padding-inline: 2px; }
   .booking-steps li:not(:last-child)::after { top: 11px; right: 50%; width: 100%; }
-  .booking-steps__number { width: 22px; height: 22px; flex-basis: 22px; font-size: 9px; }
+  .booking-steps__number { width: 22px; height: 22px; flex-basis: 22px; font-size: 12px; }
   .booking-steps__text { display: none; }
 }
 .booking-steps{position:sticky;top:76px;z-index:25;border-color:rgba(231,224,248,.8);background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%);box-shadow:0 9px 26px rgba(47,31,92,.09);transition:top .3s ease,background-color .25s ease,box-shadow .25s ease}.navbar-is-hidden .booking-steps{top:10px}.booking-steps__number{transition:transform .25s ease,box-shadow .25s ease}.booking-steps li:hover .booking-steps__number{transform:scale(1.06)}

@@ -15,70 +15,70 @@
 .registration-page::before { top: -190px; right: -110px; }
 .registration-page::after { bottom: 10px; left: -180px; }
 .registration-main { width: min(1152px, 100%); position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; margin-inline: auto; padding: 28px 24px 42px; }
-.registration-live-badge { min-height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 22px; padding: 6px 15px; border: 1px solid #ece5f8; border-radius: 999px; background: #ffffffb8; color: var(--auth-ink); box-shadow: 0 1px 2px #0000000c; font-size: 12px; text-align: center; }
+.registration-live-badge { min-height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 22px; padding: 6px 15px; border: 1px solid #ece5f8; border-radius: 999px; background: #ffffffb8; color: var(--auth-ink); box-shadow: 0 1px 2px #0000000c; font-size: 13.5px; text-align: center; }
 .registration-live-badge__dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px #34d39933; }
 .registration-live-badge strong { font-weight: 800; }
-.registration-live-badge__live { padding: 2px 7px; border-radius: 6px; background: #ecfdf5; color: #047857; font-size: 10px; }
+.registration-live-badge__live { padding: 2px 7px; border-radius: 6px; background: #ecfdf5; color: #047857; font-size: 12.5px; }
 .registration-live-badge--staff { gap: 8px; }
 .registration-card { width: 100%; min-height: 590px; display: grid; grid-template-columns: minmax(0, .74fr) minmax(0, 1fr); direction: ltr; overflow: hidden; border: 1px solid #fff; border-radius: 22px; background: rgba(255,255,255,.95); box-shadow: 0 18px 42px -11px var(--auth-ink)17; }
 .registration-side { min-width: 0; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; overflow: hidden; padding: 30px 32px 24px; color: #fff; direction: rtl; background: linear-gradient(124deg, var(--auth-ink) 0%, #4d24b3 50%, var(--auth-purple) 100%); }
 .registration-side::before { content: ""; width: 240px; aspect-ratio: 1; position: absolute; top: -100px; left: -80px; border-radius: 50%; background: #8751ea33; filter: blur(50px); }
 .registration-side > * { position: relative; z-index: 1; }
 .registration-side__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.registration-side__eyebrow { color: #c7b1f7d9; font-family: Consolas, monospace; font-size: 9px; letter-spacing: .7px; white-space: nowrap; }
+.registration-side__eyebrow { color: #c7b1f7d9; font-family: Consolas, monospace; font-size: 12px; letter-spacing: .7px; white-space: nowrap; }
 .registration-side__eyebrow--code { letter-spacing: 1px; }
-.registration-side__badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 99px; background: #ffffff1a; color: #e2d6fb; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.registration-side__badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 99px; background: #ffffff1a; color: #e2d6fb; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 .registration-side__badge i { color: var(--auth-lime); }
 .registration-side__copy { align-self: stretch; margin-block: 24px; }
-.registration-side__copy > small { display: block; margin-bottom: 10px; color: var(--auth-lime); font-family: Consolas, monospace; font-size: 10px; }
+.registration-side__copy > small { display: block; margin-bottom: 10px; color: var(--auth-lime); font-family: Consolas, monospace; font-size: 12.5px; }
 .registration-side__copy h2 { margin: 0 0 12px; color: #fff; font-size: clamp(25px, 2.5vw, 33px); line-height: 1.25; font-weight: 900; }
 .registration-side__copy h2 span { color: var(--auth-lime); }
-.registration-side__copy p { max-width: 420px; margin: 0; color: #f1ecfccc; font-size: 12px; line-height: 1.85; }
+.registration-side__copy p { max-width: 420px; margin: 0; color: #f1ecfccc; font-size: 13.5px; line-height: 1.85; }
 .registration-side__feature-card { padding: 17px 18px; border: 1px solid #ffffff33; border-radius: 15px; background: #ffffff16; box-shadow: inset 0 1px 0 #ffffff12; }
-.registration-side__feature-card h3 { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 13px; color: #fff; font-size: 11px; font-weight: 800; }
+.registration-side__feature-card h3 { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 13px; color: #fff; font-size: 13px; font-weight: 800; }
 .registration-side__feature-card h3 i { width: 7px; height: 7px; border-radius: 50%; background: var(--auth-lime); }
 .registration-side__feature-card ul { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
-.registration-side__feature-card li { display: flex; align-items: center; gap: 10px; color: #f1ecfce6; font-size: 10px; line-height: 1.65; }
+.registration-side__feature-card li { display: flex; align-items: center; gap: 10px; color: #f1ecfce6; font-size: 12.5px; line-height: 1.65; }
 .registration-side__feature-card li span { flex: 1; }
-.registration-side__feature-card li > i { width: 19px; height: 19px; flex: 0 0 19px; display: grid; place-items: center; border-radius: 7px; background: #ffffff1a; color: var(--auth-lime); font-size: 10px; }
-.registration-side__status { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #d8c9ffcc; font-size: 9px; }
+.registration-side__feature-card li > i { width: 19px; height: 19px; flex: 0 0 19px; display: grid; place-items: center; border-radius: 7px; background: #ffffff1a; color: var(--auth-lime); font-size: 12.5px; }
+.registration-side__status { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #d8c9ffcc; font-size: 12px; }
 .registration-side__status > span:last-child { display: inline-flex; align-items: center; gap: 6px; }
 .registration-side__status i { width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
 .registration-ticket { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 10px; margin-top: 12px; padding: 10px 12px; border: 1px solid #ffffff3a; border-radius: 11px; }
-.registration-ticket small { color: #ffffffad; font-size: 9px; }
+.registration-ticket small { color: #ffffffad; font-size: 12px; }
 .registration-ticket strong { grid-column: 2; grid-row: 1 / span 2; color: #fff; font-size: 20px; letter-spacing: 1px; }
-.registration-ticket > span { width: fit-content; padding: 2px 7px; border-radius: 99px; background: var(--auth-lime); color: #385d15; font-size: 8px; font-weight: 800; }
+.registration-ticket > span { width: fit-content; padding: 2px 7px; border-radius: 99px; background: var(--auth-lime); color: #385d15; font-size: 11.5px; font-weight: 800; }
 .registration-form-panel { min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 25px 32px 28px; direction: rtl; }
 .registration-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 17px; padding: 5px; border-radius: 12px; background: var(--auth-surface); direction: ltr; }
-.registration-switch__tab { min-height: 38px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 7px 10px; border-radius: 9px; color: var(--auth-muted); font-size: 12px; font-weight: 700; text-decoration: none; }
-.registration-switch__tab i { font-size: 12px; }
+.registration-switch__tab { min-height: 38px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 7px 10px; border-radius: 9px; color: var(--auth-muted); font-size: 13.5px; font-weight: 700; text-decoration: none; }
+.registration-switch__tab i { font-size: 13.5px; }
 .registration-switch__tab.is-active { background: #fff; color: var(--reg-purple); box-shadow: 0 1px 3px var(--auth-ink)12; }
 .registration-form-heading { margin-bottom: 17px; text-align: right; }
 .registration-form-heading h1 { margin: 0 0 3px; color: #2b176f; font-size: 25px; line-height: 1.45; font-weight: 900; }
-.registration-form-heading p { margin: 0; color: #80869b; font-size: 11px; line-height: 1.65; }
+.registration-form-heading p { margin: 0; color: #80869b; font-size: 13px; line-height: 1.65; }
 .registration-form { display: grid; gap: 12px; }
 .registration-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
 .registration-field { min-width: 0; display: grid; align-content: start; gap: 5px; }
 .registration-field--wide { grid-column: 1 / -1; }
-.registration-field__label { color: #374151; font-size: 10px; line-height: 1.5; font-weight: 800; text-align: right; }
-.registration-field__error, .registration-policy__error { display: block; color: #dc2626; font-size: 9px; line-height: 1.6; text-align: right; }
+.registration-field__label { color: #374151; font-size: 12.5px; line-height: 1.5; font-weight: 800; text-align: right; }
+.registration-field__error, .registration-policy__error { display: block; color: #dc2626; font-size: 12px; line-height: 1.6; text-align: right; }
 .registration-control { min-width: 0; height: 39px; position: relative; display: flex; align-items: center; border: 1px solid #e5e7eb; border-radius: 10px; background: rgba(248,246,254,.55); box-shadow: 0 1px 2px #00000008; }
 .registration-control:focus-within { border-color: #9b7be7; box-shadow: 0 0 0 3px var(--auth-purple)16; }
 .registration-control--invalid { border-color: #f87171; background: #fffafa; }
 .registration-control--invalid:focus-within { border-color: #ef4444; box-shadow: 0 0 0 3px #ef44441a; }
-.registration-control input, .registration-control select { width: 100%; height: 100%; min-width: 0; padding: 0 37px; border: 0; outline: 0; background: transparent; color: #1e1b4b; font: inherit; font-size: 11px; text-align: right; }
+.registration-control input, .registration-control select { width: 100%; height: 100%; min-width: 0; padding: 0 37px; border: 0; outline: 0; background: transparent; color: #1e1b4b; font: inherit; font-size: 13px; text-align: right; }
 .registration-control input::placeholder { color: #9ca3af; opacity: 1; }
 .registration-control select { appearance: none; color: #777d92; }
-.registration-control__icon { position: absolute; right: 11px; color: #9ca3af; font-size: 12px; pointer-events: none; }
+.registration-control__icon { position: absolute; right: 11px; color: #9ca3af; font-size: 13.5px; pointer-events: none; }
 .registration-control--select::after { content: ""; width: 6px; height: 6px; position: absolute; left: 13px; top: 14px; border-right: 1px solid #9ca3af; border-bottom: 1px solid #9ca3af; transform: rotate(45deg); pointer-events: none; }
 .registration-control__toggle { width: 32px; height: 32px; position: absolute; left: 3px; display: grid; place-items: center; border: 0; background: transparent; color: #9ca3af; cursor: pointer; }
-.registration-policy { display: flex; align-items: flex-start; gap: 8px; color: var(--auth-muted); font-size: 9px; line-height: 1.75; }
+.registration-policy { display: flex; align-items: flex-start; gap: 8px; color: var(--auth-muted); font-size: 12px; line-height: 1.75; }
 .registration-policy input { width: 13px; height: 13px; flex: 0 0 13px; margin: 2px 0 0; accent-color: var(--auth-purple); }
 .registration-policy a { color: var(--auth-purple); font-weight: 700; text-decoration: none; }
 .registration-policy__error { margin-top: -7px; }
 .registration-submit { min-height: 44px; margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 10px 18px; border: 0; border-radius: 10px; background: linear-gradient(90deg, var(--auth-purple), var(--auth-purple-bright)); color: #fff; box-shadow: 0 8px 18px var(--auth-purple)36; font: inherit; font-size: 13px; font-weight: 900; cursor: pointer; transition: transform .2s, box-shadow .2s; }
 .registration-submit:hover { transform: translateY(-1px); box-shadow: 0 11px 22px var(--auth-purple)45; }
-.registration-submit i { font-size: 11px; }
+.registration-submit i { font-size: 13px; }
 
 @media (max-width: 1000px) {
   .registration-main { padding-inline: 20px; }
@@ -102,31 +102,31 @@
 
 @media (max-width: 560px) {
   .registration-main { padding: 22px 14px 28px; }
-  .registration-live-badge { max-width: 100%; gap: 6px; margin-bottom: 16px; padding: 6px 10px; font-size: 9px; }
+  .registration-live-badge { max-width: 100%; gap: 6px; margin-bottom: 16px; padding: 6px 10px; font-size: 12px; }
   .registration-card { border-radius: 18px; }
   .registration-form-panel { padding: 18px 15px 20px; }
   .registration-switch { margin-bottom: 14px; }
-  .registration-switch__tab { gap: 5px; padding-inline: 6px; font-size: 10px; }
+  .registration-switch__tab { gap: 5px; padding-inline: 6px; font-size: 12.5px; }
   .registration-form-heading h1 { font-size: 21px; }
-  .registration-form-heading p { font-size: 10px; }
+  .registration-form-heading p { font-size: 12.5px; }
   .registration-fields { grid-template-columns: 1fr; gap: 10px; }
   .registration-field--wide { grid-column: auto; }
   .registration-control { height: 42px; }
-  .registration-field__label { font-size: 10px; }
-  .registration-control input, .registration-control select { font-size: 12px; }
-  .registration-policy { font-size: 9px; }
-  .registration-submit { min-height: 46px; font-size: 12px; }
+  .registration-field__label { font-size: 12.5px; }
+  .registration-control input, .registration-control select { font-size: 13.5px; }
+  .registration-policy { font-size: 12px; }
+  .registration-submit { min-height: 46px; font-size: 13.5px; }
   .registration-side { min-height: 340px; padding: 22px 17px 18px; }
-  .registration-side__badge { font-size: 9px; }
+  .registration-side__badge { font-size: 12px; }
   .registration-side__copy h2 { font-size: 25px; }
 }
 
 @media (max-width: 380px) {
   .registration-main { padding-inline: 10px; }
-  .registration-live-badge { font-size: 8px; }
+  .registration-live-badge { font-size: 11.5px; }
   .registration-form-panel { padding-inline: 12px; }
   .registration-side__top { align-items: flex-start; }
-  .registration-side__eyebrow { font-size: 7px; }
+  .registration-side__eyebrow { font-size: 11.5px; }
 }
 
 

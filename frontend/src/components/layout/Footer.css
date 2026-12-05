@@ -13,7 +13,7 @@
   align-items: center;
   gap: 20px;
   margin-inline: auto;
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .global-footer__year { direction: ltr; justify-self: start; }
@@ -26,7 +26,7 @@
   min-width: max-content;
   justify-self: end;
   color: #17163e;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 800;
   text-decoration: none;
 }
@@ -46,9 +46,9 @@
     padding-block: 12px;
   }
   .global-footer__project { display: none; }
-  .global-footer__brand { gap: 7px; font-size: 10px; }
+  .global-footer__brand { gap: 7px; font-size: 12.5px; }
   .global-footer__brand img { width: 25px; height: 25px; }
-  .global-footer__year { font-size: 9px; }
+  .global-footer__year { font-size: 12px; }
 }
 
 
