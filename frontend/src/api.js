@@ -350,3 +350,7 @@ export function queueEntriesFromLive(t, live, arrived) {
   entries.push({ number: t.number, title: 'تذكرتك أنت', description: ahead > 0 ? `متبقي ${arN(ahead)} قبلك` : 'دورك الآن', state: arrived ? 'حاضر بالصالة ✓' : 'لم يتم تأكيد الوصول', kind: 'mine' })
   return entries
 }
+
+// ---- استيراد الكشوف (أدمن فقط)
+export const importStudents = (year, file) => { const form = new FormData(); form.append('file', file, file.name); return request(`/admin/students/import?year=${year}`, { method: 'POST', form }) }
+export const importStaff = (file) => { const form = new FormData(); form.append('file', file, file.name); return request('/admin/staff/import', { method: 'POST', form }) }
