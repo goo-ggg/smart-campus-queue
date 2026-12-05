@@ -146,15 +146,14 @@ export async function buildBookingData(deptSlug, txId) {
     serviceInfo: { expectedDuration: `${ar(svc.avg_minutes)} دقائق`, location: dept.location || dept.name, fee: `${ar(svc.fee)} ج.م`, paymentMethod: svc.payment_note || 'يُحدد عند الشباك' },
     crowd: { percentage: pct, label: pct >= 70 ? 'مرتفع' : pct >= 35 ? 'متوسط' : 'منخفض', summary: 'مؤشر الازدحام الحالي لهذا القسم.', waitingStudents: live.waiting, averageMinutes: Math.round(live.avg_service_minutes), activeWindows: live.active_counters },
     smartRouting: { enabled: true, recommendation: rec ? 'التوجيه الذكي رشّح أسرع شباك متاح.' : 'لا توجد شبابيك مفتوحة الآن؛ سيتم توزيع دورك تلقائيًا.', recommendedWindowId: rec ? String(rec.id) : 'auto' },
-    dates, windows: [auto, ...real], backend: { serviceId: svc.id, departmentId: dept.id },
+    isOpenNow: Boolean(live.is_open_now), dates, windows: [auto, ...real], backend: { serviceId: svc.id, departmentId: dept.id },
   }
 }
 
-const UPLOAD_NOTE = 'تُستكمل بيانات هذا البند عند الشباك'
-export async function createRequestWithFiles(svc, files = {}, transactionId) {
-  // البيانات الإلزامية «داخل الطلب» تُستكمل عند الشباك (الواجهة لا تجمعها بعد)
+export async function createRequestWithFiles(svc, files = {}, transactionId, userFields = {}) {
+  // بيانات «داخل الطلب» يكتبها الطالب في صفحة المستندات؛ الخادم يرفض الطلب لو ناقص بند إلزامي
   const fields = {}
-  svc.required_documents.filter((d) => d.method === 'data' && d.requirement === 'mandatory').forEach((d) => { fields[d.name] = UPLOAD_NOTE })
+  svc.required_documents.filter((d) => d.method === 'data').forEach((d) => { const v = String(userFields[d.name] ?? '').trim(); if (v) fields[d.name] = v })
   const req = await request('/requests', { method: 'POST', body: { service_id: svc.id, note: '', fields } })
   const uploadDocs = svc.required_documents.filter((d) => d.method === 'upload')
   const idDoc = uploadDocs[0]
@@ -171,9 +170,9 @@ export async function createRequestWithFiles(svc, files = {}, transactionId) {
   return req
 }
 
-export async function bookTicket({ bookingData, appointment, files, transactionId, deptSlug }) {
+export async function bookTicket({ bookingData, appointment, files, transactionId, deptSlug, fields }) {
   const { svc } = await resolveService(deptSlug, transactionId)
-  await createRequestWithFiles(svc, files, transactionId)
+  await createRequestWithFiles(svc, files, transactionId, fields)
   const win = appointment.window
   const body = { service_id: svc.id }
   if (win?.backendId) body.counter_id = win.backendId
@@ -206,7 +205,7 @@ export async function currentTicket() {
   const live = await request(`/tickets/${t.id}/live`).catch(() => null)
   let cached = null
   try { cached = JSON.parse(window.localStorage.getItem('scq.student.active-ticket') || 'null') } catch { cached = null }
-  const rec = { ...(cached || {}), ticket: ticketView(t, live), arrivalConfirmed: t.arrived, serviceName: t.service_name, live }
+  const rec = { ...(cached || {}), ticket: ticketView(t, live), arrivalConfirmed: t.arrived, serviceName: t.service_name, live, queueEntries: queueEntriesFromLive(t, live, t.arrived) }
   window.localStorage.setItem('scq.student.active-ticket', JSON.stringify(rec))
   return rec
 }
@@ -322,3 +321,32 @@ export const changePassword = (oldPassword, newPassword) => request('/auth/passw
 // ---- الملف الشخصي
 export const getProfile = () => request('/profile')
 export const updateProfile = (body) => request('/profile', { method: 'PATCH', body })
+
+// ---- أرقام رئيسية الطالب (من بيانات الأقسام الحية)
+export async function loadHomeDashboard() {
+  const [sum, depts] = await Promise.all([request('/catalog/summary'), request('/catalog/departments')])
+  const open = depts.reduce((n, d) => n + (d.active_counters || 0), 0)
+  const total = depts.reduce((n, d) => n + (d.total_counters || 0), 0)
+  const maxPct = depts.reduce((m, d) => (d.is_open_now ? Math.max(m, d.congestion_percent || 0) : m), 0)
+  const level = maxPct >= 70 ? ['مرتفعة', 'high', 'ازدحام ملحوظ، يُفضَّل الحجز بموعد'] : maxPct >= 35 ? ['متوسطة', 'medium', 'حركة متوسطة داخل الكلية'] : ['منخفضة', 'low', 'حركة هادئة داخل الكلية الآن']
+  const now = new Date(); const y = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1
+  return {
+    academicYear: `${y}/${y + 1}`, openWindows: open, totalWindows: total, waitingStudents: sum.waiting,
+    averageWaitMinutes: Math.round(sum.avg_wait_minutes), collegeLoad: { level: level[0], tone: level[1], message: level[2] },
+    peakMessage: 'متوسط وقت الانتظار العام',
+    waitTimes: depts.map((d) => {
+      const est = d.services?.length ? Math.round(d.services.reduce((s, x) => s + (x.estimated_minutes || 0), 0) / d.services.length) : Math.round(d.avg_service_minutes)
+      const status = !d.is_open_now ? 'مغلق' : (d.congestion_percent || 0) >= 70 ? 'مزدحم' : est <= 6 ? 'سريع' : 'متوسط'
+      return { name: d.name, period: d.is_open_now ? `${arN(d.waiting)} في الانتظار` : 'خارج ساعات العمل', minutes: est, status }
+    }),
+  }
+}
+export function queueEntriesFromLive(t, live, arrived) {
+  const entries = []
+  const serving = live?.now_serving?.[0]?.number
+  if (serving && serving !== t.number) entries.push({ number: serving, title: 'الدور الحالي عند الشباك', description: 'يجري تقديم الخدمة الآن', state: 'جارية الآن', kind: 'serving' })
+  if (live?.previous_number && live.previous_number !== serving) entries.push({ number: live.previous_number, title: 'الدور الذي قبلك مباشرة', description: 'يرجى الاستعداد للتوجه للشباك', state: 'قبلك مباشرة', kind: 'next' })
+  const ahead = live?.position ?? t.position ?? 0
+  entries.push({ number: t.number, title: 'تذكرتك أنت', description: ahead > 0 ? `متبقي ${arN(ahead)} قبلك` : 'دورك الآن', state: arrived ? 'حاضر بالصالة ✓' : 'لم يتم تأكيد الوصول', kind: 'mine' })
+  return entries
+}

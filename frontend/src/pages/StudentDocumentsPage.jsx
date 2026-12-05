@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import Navbar from '../components/layout/Navbar.jsx'
+import { resolveService } from '../api.js'
 import BookingSteps from '../components/booking/BookingSteps.jsx'
 import './StudentDocumentsPage.css'
 
@@ -61,6 +62,13 @@ export default function StudentDocumentsPage() {
   const [files, setFiles] = useState(() => location.state?.uploadedFiles || {})
   const [cameraTarget, setCameraTarget] = useState(cameraTargets[0]?.key || 'national-id-0')
   const [error, setError] = useState('')
+  const [dataDocs, setDataDocs] = useState([])
+  const [fields, setFields] = useState(() => location.state?.requestFields || {})
+  useEffect(() => {
+    let on = true
+    resolveService(serviceId, transactionId).then(({ svc }) => on && setDataDocs(svc.required_documents.filter((d) => d.method === 'data'))).catch(() => {})
+    return () => { on = false }
+  }, [serviceId, transactionId])
   const [success, setSuccess] = useState(false)
 
   const addFile = (key, file) => {
@@ -89,8 +97,13 @@ export default function StudentDocumentsPage() {
       setSuccess(false)
       return
     }
+    const missingField = dataDocs.find((d) => d.requirement === 'mandatory' && !String(fields[d.name] || '').trim())
+    if (missingField) {
+      setError(`اكتب: ${missingField.name}`)
+      return
+    }
     setError('')
-    navigate(`/student/booking/${serviceId}/${transactionId}`, { state: { student, service: location.state?.service, transaction, uploadedFiles: files } })
+    navigate(`/student/booking/${serviceId}/${transactionId}`, { state: { student, service: location.state?.service, transaction, uploadedFiles: files, requestFields: fields } })
   }
 
   return <div className="student-documents-page" dir="rtl">
@@ -127,6 +140,15 @@ export default function StudentDocumentsPage() {
               })}
             </div>
           </article>)}
+
+          {dataDocs.length > 0 && <section className="documents-request-info" aria-label="بيانات الطلب">
+            <h2><i className="bi bi-pencil-square" /> بيانات داخل الطلب (تُكتب هنا ولا تحتاج رفع ملف)</h2>
+            {dataDocs.map((d) => <label key={d.id} style={{ display: 'grid', gap: 4, marginBlock: 10 }}>
+              <span><strong>{d.name}</strong> <small>{d.requirement === 'mandatory' ? '(إلزامي)' : d.requirement === 'conditional' ? '(مشروط)' : '(اختياري)'}</small></span>
+              {d.note && <small>{d.note}</small>}
+              <input type="text" value={fields[d.name] || ''} onChange={(event) => { setError(''); setFields((current) => ({ ...current, [d.name]: event.target.value })) }} aria-label={d.name} style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #d9d3f0', font: 'inherit' }} />
+            </label>)}
+          </section>}
 
           <section className="documents-request-info">
             <h2><i className="bi bi-info-circle" /> بيانات ومستندات لا تحتاج إلى رفع</h2>

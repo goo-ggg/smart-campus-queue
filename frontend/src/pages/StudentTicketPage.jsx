@@ -16,13 +16,14 @@ export default function StudentTicketPage() {
   const transaction = location.state?.transaction
   const bookingData = useMemo(() => location.state?.bookingData || { dates: [], windows: [] }, [location.state?.bookingData])
   const appointment = location.state?.appointment || {}
-  const date = appointment.date || bookingData.dates?.find((day) => day.slots?.some((slot) => slot.available)) || bookingData.dates?.[0]
-  const slot = appointment.slot || date?.slots?.find((item) => item.available)
+  const instant = Boolean(appointment.instant)
+  const date = instant ? null : appointment.date || bookingData.dates?.find((day) => day.slots?.some((slot) => slot.available)) || bookingData.dates?.[0]
+  const slot = instant ? null : appointment.slot || date?.slots?.find((item) => item.available)
   const selectedWindow = appointment.window || bookingData.windows?.find((item) => item.id === bookingData.smartRouting?.recommendedWindowId) || bookingData.windows?.[0]
   const ticket = bookingData.ticket || location.state?.ticket || {}
-  const ticketNumber = ticket.number || ticket.queueNumber || 'A-024'
+  const ticketNumber = ticket.number || ticket.queueNumber || '—'
   const transactionName = transaction?.title || 'استخراج شهادة قيد / سداد الرسوم الجامعية'
-  const ticketDate = date ? `${date.weekday} ${date.day} ${date.month}` : 'يحدد عند تأكيد الحجز'
+  const ticketDate = instant ? 'اليوم — حجز فوري' : date ? `${date.weekday} ${date.day} ${date.month}` : 'يحدد عند تأكيد الحجز'
   const activeTicketRecord = useMemo(() => ({
     serviceId,
     transactionId,
@@ -30,8 +31,8 @@ export default function StudentTicketPage() {
     service,
     transaction,
     bookingData,
-    appointment: { date, slot, window: selectedWindow },
-    ticket: { ...ticket, number: ticketNumber, reference: ticket.reference || 'SCQ-2026-9941' },
+    appointment: { date, slot, window: selectedWindow, instant },
+    ticket: { ...ticket, number: ticketNumber, reference: ticket.reference },
   }), [serviceId, transactionId, student, service, transaction, bookingData, date, slot, selectedWindow, ticket, ticketNumber])
   useEffect(() => {
     window.localStorage.setItem('scq.student.active-ticket', JSON.stringify(activeTicketRecord))
@@ -77,7 +78,7 @@ export default function StudentTicketPage() {
               <div><small>نوع المعاملة</small><strong>{transactionName}</strong></div>
               <div><small>الجهة الإدارية</small><strong>{selectedWindow?.department || service?.name || 'شؤون الطلاب والامتحانات'}</strong></div>
               <div><small>الشباك المخصص</small><strong>{ticket.windowLabel || `${selectedWindow?.name || 'شباك ١'}${ticket.staffName ? ` (${ticket.staffName})` : ''}`}</strong></div>
-              <div><small>تاريخ الحجز والوقت</small><strong>{ticketDate}، {slot?.label || 'يحدد عند تأكيد الحجز'}</strong></div>
+              <div><small>تاريخ الحجز والوقت</small><strong>{ticketDate}{instant ? '' : `، ${slot?.label || 'يحدد عند تأكيد الحجز'}`}</strong></div>
               <div><small>ترتيبك في الدور</small><strong className="ticket-details__queue">{ticket.peopleAhead ?? 3} طلاب قبلك فقط</strong></div>
               <div><small>الرقم القومي / الجامعي</small><strong>{ticket.studentId || student.code || student.studentId || '—'}</strong></div>
             </div>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { arriveTicket, cancelTicket, currentTicket } from '../api.js'
+import { arriveTicket, cancelTicket, currentTicket, loadHomeDashboard } from '../api.js'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import Navbar from '../components/layout/Navbar.jsx'
 import TicketQrCode from '../components/booking/TicketQrCode.jsx'
@@ -15,20 +15,10 @@ const serviceCategories = [
   { id: 'graduate', label: 'الدراسات العليا', icon: 'bi-award', target: 'الدراسات العليا' },
 ]
 
-const demoDashboard = {
-  academicYear: '2026/2027',
-  openWindows: 15,
-  totalWindows: 18,
-  waitingStudents: 51,
-  averageWaitMinutes: 5,
-  collegeLoad: { level: 'منخفضة', tone: 'low', message: 'حركة هادئة داخل الكلية الآن' },
-  peakMessage: 'متوسط وقت الانتظار العام',
-  waitTimes: [
-    { name: 'شؤون الطلاب', period: 'الفترة الصباحية (٨–١٢)', minutes: 5, status: 'سريع' },
-    { name: 'الخزينة', period: 'الفترة المسائية (١–٤)', minutes: 8, status: 'متوسط' },
-    { name: 'الدراسات العليا', period: 'الفترة الصباحية (٨–١٢)', minutes: 4, status: 'سريع' },
-    { name: 'التسجيل والخريجين', period: 'الفترة المسائية (٥–٧)', minutes: 11, status: 'مزدحم' },
-  ],
+const emptyDashboard = {
+  academicYear: '', openWindows: 0, totalWindows: 0, waitingStudents: 0, averageWaitMinutes: 0,
+  collegeLoad: { level: '—', tone: 'low', message: 'جارٍ تحميل حالة الكلية…' },
+  peakMessage: 'متوسط وقت الانتظار العام', waitTimes: [],
 }
 
 const activeTicketStorageKey = 'scq.student.active-ticket'
@@ -95,35 +85,27 @@ export default function StudentHomePage() {
   const ticket = activeTicket?.ticket || {}
   const appointment = activeTicket?.appointment || {}
   const appointmentWindow = appointment.window
-  const ticketNumber = ticket.number || ticket.queueNumber || 'A-024'
-  const ticketPrefix = ticketNumber.match(/^[A-Z-]*/)?.[0] || 'A-'
-  const ticketSequence = Number(ticketNumber.match(/\d+$/)?.[0] || 24)
-  const makeQueueNumber = (offset) => `${ticketPrefix}${String(Math.max(1, ticketSequence + offset)).padStart(3, '0')}`
+  const ticketNumber = ticket.number || ticket.queueNumber || '—'
   const queueEntries = Array.isArray(activeTicket?.queueEntries) ? activeTicket.queueEntries : [
-    { number: ticket.servingNumber || makeQueueNumber(-2), title: 'الدور الحالي عند الشباك', description: 'يجري تقديم الخدمة الآن', state: 'جارية الآن', kind: 'serving' },
-    { number: makeQueueNumber(-1), title: 'الدور التالي مباشرة', description: 'يرجى الاستعداد للتوجه للشباك', state: 'متبقي ١ طالب • ٣ دقائق', kind: 'next' },
-    { number: ticketNumber, title: `تذكرتك أنت (${studentName})`, description: 'تم تأكيد وصولك • متبقي طالبان قبلك', state: 'حاضر بالصالة ✓', kind: 'mine' },
-    { number: makeQueueNumber(1), title: 'في قائمة الانتظار', description: 'سيتم النداء بعد انتهاء دورك', state: 'قادم', kind: 'waiting' },
-    { number: makeQueueNumber(2), title: 'في قائمة الانتظار', description: 'سيتم النداء حسب ترتيب الدور', state: 'قادم', kind: 'waiting' },
+    { number: ticketNumber, title: 'تذكرتك أنت', description: 'جارٍ تحديث ترتيبك في الطابور', state: activeTicket?.arrivalConfirmed ? 'حاضر بالصالة ✓' : 'لم يتم تأكيد الوصول', kind: 'mine' },
   ]
   const transactionTitle = activeTicket?.transaction?.title || activeTicket?.transactionTitle || activeTicket?.serviceName || 'استخراج بيان نجاح / شهادة تخرج'
   const ticketDepartment = activeTicket?.transaction?.department || activeTicket?.service?.department || 'شؤون الطلاب'
-  const ticketProgress = Math.max(0, Math.min(100, Number(ticket.progressPercent ?? 80)))
+  const ticketProgress = Math.max(0, Math.min(100, Number(ticket.progressPercent ?? 0)))
   const requiredDocumentsValue = activeTicket?.requiredDocuments || activeTicket?.transaction?.requiredDocuments
   const requiredDocuments = Array.isArray(requiredDocumentsValue) ? requiredDocumentsValue : [
     'بطاقة الرقم القومي الأصلية أو كارنيه الكلية',
     'إيصال سداد الرسوم الجامعية (عبر فوري أو البنك)',
     'عدد 2 صورة شخصية حديثة (في حال طلب القيد لأول مرة)',
   ]
-  const dashboard = useMemo(() => {
-    const incoming = location.state?.dashboardData || {}
-    return {
-      ...demoDashboard,
-      ...incoming,
-      collegeLoad: { ...demoDashboard.collegeLoad, ...(incoming.collegeLoad || {}) },
-      waitTimes: incoming.waitTimes || demoDashboard.waitTimes,
-    }
-  }, [location.state?.dashboardData])
+  const [liveDashboard, setLiveDashboard] = useState(null)
+  useEffect(() => {
+    let on = true
+    const load = () => loadHomeDashboard().then((d) => on && setLiveDashboard(d)).catch(() => {})
+    load(); const t = setInterval(load, 20000)
+    return () => { on = false; clearInterval(t) }
+  }, [])
+  const dashboard = liveDashboard || emptyDashboard
   const [selectedService, setSelectedService] = useState(serviceCategories[0])
   const [suggestionType, setSuggestionType] = useState('مقترح تطوير')
   const [suggestionService, setSuggestionService] = useState('شؤون الطلاب')

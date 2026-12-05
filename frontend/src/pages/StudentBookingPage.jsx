@@ -56,6 +56,18 @@ export default function StudentBookingPage() {
   const noAvailability = Boolean(selectedDay) && availableSlots.length === 0
   const serviceInfo = bookingData?.serviceInfo || {}
 
+  const bookInstant = async () => {
+    if (saving) return
+    setError(''); setSaving(true)
+    const appointmentChoice = { instant: true, date: null, slot: null, window: selectedWindow?.backendId ? selectedWindow : windows.find((item) => item.id === 'auto') || baseWindows[0] }
+    try {
+      const record = await bookTicket({ bookingData, appointment: appointmentChoice, files: location.state?.uploadedFiles, fields: location.state?.requestFields, transactionId, deptSlug: serviceId })
+      navigate(`/student/ticket/${serviceId}/${transactionId}`, {
+        state: { student, service, transaction, uploadedFiles: location.state?.uploadedFiles, requestFields: location.state?.requestFields, bookingData: { ...bookingData, ticket: record.ticket }, appointment: appointmentChoice, ticket: record.ticket },
+      })
+    } catch (e) { setError(e.message || 'تعذّر تأكيد الحجز') } finally { setSaving(false) }
+  }
+
   const continueToTicket = async () => {
     if (saving) return
     if (!selectedDay || !selectedTime || !selectedWindow) {
@@ -67,9 +79,9 @@ export default function StudentBookingPage() {
     setSaving(true)
     const appointmentChoice = { date: selectedDay, slot: selectedSlot, window: selectedWindow }
     try {
-      const record = await bookTicket({ bookingData, appointment: appointmentChoice, files: location.state?.uploadedFiles, transactionId, deptSlug: serviceId })
+      const record = await bookTicket({ bookingData, appointment: appointmentChoice, files: location.state?.uploadedFiles, fields: location.state?.requestFields, transactionId, deptSlug: serviceId })
       navigate(`/student/ticket/${serviceId}/${transactionId}`, {
-        state: { student, service, transaction, uploadedFiles: location.state?.uploadedFiles, bookingData: { ...bookingData, ticket: record.ticket }, appointment: appointmentChoice, ticket: record.ticket },
+        state: { student, service, transaction, uploadedFiles: location.state?.uploadedFiles, requestFields: location.state?.requestFields, bookingData: { ...bookingData, ticket: record.ticket }, appointment: appointmentChoice, ticket: record.ticket },
       })
     } catch (e) { setError(e.message || 'تعذّر تأكيد الحجز') } finally { setSaving(false) }
   }
@@ -186,7 +198,8 @@ export default function StudentBookingPage() {
 
       <div className="booking-selection-bar">
         <div className="booking-selection-bar__summary"><span><i className="bi bi-calendar-check" /></span><div><small>الشباك المحدد والموعد المختار</small><strong>{selectedWindow ? `${selectedWindow.name} (${selectedWindow.department})` : 'اختر شباكًا للمعاملة'}{selectedTime && selectedDay ? ` • ${selectedDay.day} ${selectedDay.month}، ${slots.find((slot) => slot.id === selectedTime)?.label}` : ''}</strong></div></div>
-        <div className="booking-selection-bar__actions"><button type="button" className="booking-back" onClick={() => navigate(`/student/services/${serviceId}/subservices/${transactionId}/documents`, { state: { student, service, transaction, uploadedFiles: location.state?.uploadedFiles } })}><i className="bi bi-arrow-right" /> السابق: المستندات</button><button type="button" className="booking-continue" onClick={continueToTicket}>متابعة: تأكيد التذكرة ورمز QR <i className="bi bi-arrow-left" /></button></div>
+        {bookingData.isOpenNow && <button type="button" className="booking-instant" onClick={bookInstant} disabled={saving} style={{ margin: '0 0 0 12px', padding: '10px 18px', borderRadius: 12, border: '2px solid #6d3df0', background: '#fff', color: '#4b05d5', font: 'inherit', fontWeight: 700, cursor: 'pointer' }}><i className="bi bi-lightning-charge-fill" /> احجز الآن (فوري — القسم مفتوح حاليًا)</button>}
+        <div className="booking-selection-bar__actions"><button type="button" className="booking-back" onClick={() => navigate(`/student/services/${serviceId}/subservices/${transactionId}/documents`, { state: { student, service, transaction, requestFields: location.state?.requestFields, uploadedFiles: location.state?.uploadedFiles } })}><i className="bi bi-arrow-right" /> السابق: المستندات</button><button type="button" className="booking-continue" onClick={continueToTicket}>متابعة: تأكيد التذكرة ورمز QR <i className="bi bi-arrow-left" /></button></div>
       </div>
     </main>
   </div>
