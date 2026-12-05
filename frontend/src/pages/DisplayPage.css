@@ -1,0 +1,38 @@
+.display { min-height: 100vh; padding: clamp(14px, 2.4vw, 34px); display: flex; flex-direction: column; gap: clamp(12px, 2vw, 26px); color: #fff; font-family: var(--font-arabic, Cairo, sans-serif);
+  background: radial-gradient(ellipse at 85% 0%, #5b21b6 0, transparent 55%), radial-gradient(ellipse at 0% 100%, #a21caf55 0, transparent 50%), #140a33; }
+.display-head { display: flex; align-items: center; gap: 16px; }
+.display-head img { width: clamp(44px, 5vw, 70px); filter: drop-shadow(0 6px 18px #8b5cf688); }
+.display-head h1 { margin: 0; font-size: clamp(22px, 3.2vw, 46px); font-weight: 900; }
+.display-head p { margin: 2px 0 0; color: #c4b5fd; font-size: clamp(14px, 1.5vw, 20px); display: flex; align-items: center; gap: 8px; }
+.display-live { width: 10px; height: 10px; border-radius: 50%; background: #a3e635; animation: live-dot 2s ease-out infinite; }
+.display-clock { margin-inline-start: auto; text-align: left; display: grid; }
+.display-clock strong { font-size: clamp(26px, 3.6vw, 54px); font-weight: 900; line-height: 1.1; }
+.display-clock span { color: #c4b5fd; font-size: clamp(12px, 1.2vw, 17px); }
+.display-grid { flex: 1; display: grid; grid-template-columns: 1fr minmax(220px, 26%); gap: clamp(12px, 2vw, 26px); min-height: 0; }
+.display-counters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(10px, 1.6vw, 22px); align-content: start; }
+.display-counter { position: relative; overflow: hidden; display: grid; justify-items: center; gap: 6px; padding: clamp(16px, 2.4vw, 34px) 12px; border-radius: 26px; text-align: center;
+  background: linear-gradient(160deg, #ffffff1f, #ffffff08); border: 1px solid #ffffff26; backdrop-filter: blur(10px); transition: transform .4s ease, box-shadow .4s ease; }
+.display-counter__name { color: #ddd6fe; font-size: clamp(15px, 1.6vw, 22px); font-weight: 700; }
+.display-counter__num { font-size: clamp(46px, 7vw, 110px); font-weight: 900; line-height: 1.05; letter-spacing: 1px; direction: ltr; background: linear-gradient(90deg, #fff, #e9d5ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.display-counter__status { padding: 4px 14px; border-radius: 30px; background: #a3e63522; color: #d9f99d; font-size: clamp(12px, 1.2vw, 16px); font-weight: 700; }
+.display-counter.is-idle .display-counter__status { background: #ffffff14; color: #c4b5fd; }
+.display-counter.is-closed { opacity: .45; }
+.display-counter.is-flash { animation: counter-flash 1s ease-in-out 4; box-shadow: 0 0 0 3px #a3e635, 0 0 60px #a3e63566; }
+@keyframes counter-flash { 50% { transform: scale(1.04); background: #a3e63533; } }
+.display-next { padding: clamp(14px, 2vw, 26px); border-radius: 26px; background: #ffffff0f; border: 1px solid #ffffff1f; }
+.display-next h2 { margin: 0 0 12px; font-size: clamp(16px, 1.7vw, 24px); font-weight: 900; color: #e9d5ff; }
+.display-next ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.display-next li { direction: ltr; text-align: center; padding: 10px; border-radius: 14px; background: #ffffff12; font-size: clamp(20px, 2.4vw, 36px); font-weight: 900; animation: next-in .5s ease both; animation-delay: calc(var(--i) * 60ms); }
+.display-next li:first-child { background: linear-gradient(90deg, #7c3aed, #c026d3); }
+@keyframes next-in { from { opacity: 0; transform: translateX(16px); } }
+.display-empty { color: #c4b5fd; margin: 0; }
+.display-error { margin: 0; padding: 10px 16px; border-radius: 14px; background: #ef444433; color: #fecaca; }
+.display-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; color: #c4b5fd; font-size: clamp(13px, 1.3vw, 18px); }
+.display-foot b { color: #fff; direction: ltr; unicode-bidi: embed; }
+.display-foot div { display: flex; flex-wrap: wrap; gap: 8px; }
+.display-foot button, .display-picks button { border: 1px solid #ffffff33; background: #ffffff14; color: #fff; padding: 9px 16px; border-radius: 14px; font: inherit; font-weight: 700; cursor: pointer; }
+.display-foot button:hover, .display-picks button:hover { background: #ffffff26; }
+.display-counter.is-idle .display-counter__num { background: none; color: #ffffff40; }
+.display-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; align-content: start; }
+.display-picks button { padding: 22px; font-size: 18px; border-radius: 20px; text-align: right; }
+@media (max-width: 760px) { .display-grid { grid-template-columns: 1fr; } .display-clock { display: none; } }

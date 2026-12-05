@@ -48,6 +48,11 @@ html .sr { opacity: 0; transform: translate3d(0, 22px, 0) scale(.985); filter: b
 /* شريط تقدّم التمرير أعلى الصفحة */
 .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 2000; transform-origin: right; transform: scaleX(0); background: linear-gradient(90deg, #c026d3, #8b5cf6, #4b05d5); pointer-events: none; }
 
+/* زرار الرجوع لأعلى */
+.back-to-top { position: fixed; left: 18px; bottom: 22px; z-index: 1500; width: 48px; height: 48px; border: 0; border-radius: 16px; display: grid; place-items: center; color: #fff; font-size: 20px;
+  background: linear-gradient(135deg, #4b05d5, #8b5cf6); box-shadow: 0 14px 30px -10px rgba(75,5,213,.6); opacity: 0; transform: translateY(16px) scale(.9); pointer-events: none; transition: opacity .3s ease, transform .3s ease; }
+.back-to-top.is-on { opacity: 1; transform: none; pointer-events: auto; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .sr { opacity: 1; transform: none; filter: none; }

@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import AuthPage from './pages/AuthPage.jsx'
 import EmployeeAccountPage from './pages/EmployeeAccountPage.jsx'
@@ -7,6 +7,8 @@ import LandingPage from './pages/LandingPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx'
 import AdminImportPage from './pages/AdminImportPage.jsx'
+import DisplayPage from './pages/DisplayPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
 import StudentAccountPage from './pages/StudentAccountPage.jsx'
 import StudentHomePage from './pages/StudentHomePage.jsx'
 import StudentProfilePage from './pages/StudentProfilePage.jsx'
@@ -55,7 +57,8 @@ function AppContent() {
         <Route path="/employee/account" element={<EmployeeAccountPage />} />
         <Route path="/admin/import" element={<AdminImportPage />} />
         <Route path="/policies" element={<UsagePolicyPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/display" element={<DisplayPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </div>
     <Footer />

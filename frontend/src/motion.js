@@ -36,6 +36,11 @@ export function startMotion() {
       bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`
     })
   }
+  const top = document.createElement('button')
+  top.type = 'button'; top.className = 'back-to-top'; top.setAttribute('aria-label', 'الرجوع لأعلى الصفحة'); top.innerHTML = '<i class="bi bi-arrow-up"></i>'
+  top.onclick = () => scrollTo({ top: 0, behavior: 'smooth' })
+  document.body.appendChild(top)
+  addEventListener('scroll', () => top.classList.toggle('is-on', scrollY > innerHeight * 1.2), { passive: true })
   addEventListener('scroll', onScroll, { passive: true })
   addEventListener('resize', onScroll)
 }
