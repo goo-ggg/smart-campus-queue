@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import Navbar from '../components/layout/Navbar.jsx'
 import EmployeeHomeNavigation from '../components/layout/EmployeeHomeNavigation.jsx'
+import { myCounter, openSupportTicket, supportPriority } from '../api.js'
 import './EmployeeSupportPage.css'
 
 const defaultFaqs = [
@@ -54,25 +55,23 @@ export default function EmployeeSupportPage() {
   const [details, setDetails] = useState('')
   const [submittedTicket, setSubmittedTicket] = useState(null)
   const employeeName = employee.name || window.sessionStorage.getItem('scq.employee.name') || 'الموظف'
-  const windowName = employee.windowName || employee.department || 'شباك 1 • شؤون الطلاب'
+  const windowName = employee.windowName || employee.department || 'الشباك'
 
-  const handleSubmit = (event) => {
+  const [counterName, setCounterName] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => { myCounter().then((c) => setCounterName(c?.name || '')).catch(() => {}) }, [])
+  const shownWindow = counterName || windowName
+
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    if (!details.trim()) return
-    const request = {
-      id: `ITK-${String(Date.now()).slice(-4)}`,
-      status: 'جاري الحل الفني',
-      requestType,
-      priority,
-      details: details.trim(),
-      windowName,
-      createdAt: new Date().toISOString(),
-    }
-    const previous = readJson(window.sessionStorage, 'scq.employee.support')
-    const requests = Array.isArray(previous.requests) ? previous.requests : []
-    window.sessionStorage.setItem('scq.employee.support', JSON.stringify({ ...previous, requests: [request, ...requests] }))
-    setSubmittedTicket(request)
-    setDetails('')
+    if (!details.trim() || busy) return
+    setBusy(true); setError('')
+    try {
+      const r = await openSupportTicket({ category: requestType, priority: supportPriority[priority] || 'normal', description: details.trim() })
+      setSubmittedTicket({ id: r.id, status: 'مفتوح — بانتظار الدعم الفني', requestType, priority, windowName: shownWindow })
+      setDetails('')
+    } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
 
   return <div className="employee-support-page" dir="rtl">
@@ -86,7 +85,7 @@ export default function EmployeeSupportPage() {
           <h1>المساعدة والدعم الفني للشباك</h1>
           <p>دليل الإجراءات السريعة، وإجابات الأسئلة الشائعة، وقنوات التواصل المباشر مع الدعم الفني لتقديم المعلومات بالكامل.</p>
         </div>
-        <span className="employee-support-status"><i /> الدعم الفني متاح • متوسط زمن الاستجابة: {supportData.responseTime || '20 دقيقة'}</span>
+        <span className="employee-support-status"><i /> الدعم الفني متاح • متوسط زمن الاستجابة: {supportData.responseTime || 'خلال ساعات العمل'}</span>
       </header>
 
       <div className="employee-support-grid">
@@ -116,7 +115,7 @@ export default function EmployeeSupportPage() {
 
           <form className="employee-support-ticket__form" onSubmit={handleSubmit}>
             <label className="employee-support-label" htmlFor="support-window"><span><i className="bi bi-building" /> رقم ووصف الشباك</span></label>
-            <div className="employee-support-field employee-support-window"><select id="support-window" value={windowName} disabled aria-label="الشباك"><option>{windowName}</option></select><i className="bi bi-lock-fill" /></div>
+            <div className="employee-support-field employee-support-window"><select id="support-window" value={shownWindow} disabled aria-label="الشباك"><option>{shownWindow}</option></select><i className="bi bi-lock-fill" /></div>
             <small className="employee-support-field-hint">يتم اختيار الشباك تلقائيًا بناءً على حساب الموظف</small>
 
             <label className="employee-support-label" htmlFor="support-type"><span><i className="bi bi-tools" /> تصنيف الخلل الفني</span></label>
@@ -134,7 +133,8 @@ export default function EmployeeSupportPage() {
             <textarea id="support-details" value={details} onChange={(event) => setDetails(event.target.value)} placeholder="صف باختصار ما حدث، مثل: تأخر شاشة النداء أو رقم تذكرة الطالب التي توقف عندها النظام..." required rows={4} />
 
             <div className="employee-support-guidance"><i className="bi bi-check-circle" /><span>سيتم إرفاق لقطة شاشة تلقائية للنظام لتسريع الحل</span><i className="bi bi-pc-display" /></div>
-            <button className="employee-support-submit" type="submit"><i className="bi bi-arrow-left" /> إرسال إلى الدعم الفني</button>
+            {error && <p role="alert" style={{ color: '#c0392b', margin: 0 }}>{error}</p>}
+            <button className="employee-support-submit" type="submit" disabled={busy}><i className="bi bi-arrow-left" /> إرسال إلى الدعم الفني</button>
           </form>
         </section>
       </div>

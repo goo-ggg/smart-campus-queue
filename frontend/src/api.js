@@ -234,3 +234,85 @@ export const finishTicket = (id) => request(`/tickets/${id}/finish`, { method: '
 export const absentTicket = (id) => request(`/tickets/${id}/absent`, { method: 'POST' })
 export const recallTicket = (id) => request(`/tickets/${id}/recall`, { method: 'POST' })
 export const todayStats = (counterId) => request(`/stats/today${counterId ? `?counter_id=${counterId}` : ''}`)
+
+// ---- أداء الشباك: يحوّل /stats/today إلى الشكل الذي تعرضه صفحات الأداء
+const arN = (n) => Number(n).toLocaleString('ar-EG')
+const hourLabel = (h) => `${arN(h % 12 === 0 ? 12 : h % 12)} ${h < 12 ? 'ص' : 'م'}`
+export function performanceFromStats(st = {}) {
+  const tones = ['purple', 'violet', 'green', 'gray']
+  const reviews = (st.rating?.latest || []).map((r) => ({ name: `${r.student} • الفرقة ${arN(r.academic_year)}`, text: r.comment || 'بدون تعليق', rating: r.stars }))
+  return {
+    completedToday: st.done_today ?? 0, completedChangePercent: st.done_change_percent ?? 0,
+    averageMinutes: st.avg_service_minutes ?? 0, averageTargetMinutes: st.wait_target_minutes ?? 0,
+    callCommitmentPercent: st.call_compliance_percent ?? 0, studentRating: st.rating?.avg ?? 0, reviewCount: st.rating?.count ?? 0,
+    peakWindow: st.peak_hour != null ? `${hourLabel(st.peak_hour)} - ${hourLabel((st.peak_hour + 1) % 24)}` : null,
+    quality: [
+      { key: 'fastest', label: 'أسرع معاملة', value: st.fastest_minutes ?? 0, unit: 'دقيقة', icon: 'bi-lightning-charge-fill', tone: 'green' },
+      { key: 'wait', label: 'متوسط انتظار الطالب', value: st.avg_wait_minutes ?? 0, unit: 'دقائق', icon: 'bi-hourglass-split', tone: 'purple' },
+      { key: 'transfer', label: 'تذاكر محولة', value: st.transfers ?? 0, unit: 'تذاكر', icon: 'bi-arrow-left-right', tone: 'purple' },
+      { key: 'noShow', label: 'حالات عدم الحضور', value: st.no_shows ?? 0, unit: 'حالات', icon: 'bi-person-x-fill', tone: 'red' },
+    ],
+    hourlyTransactions: (st.hourly || []).map((h) => ({ label: `${hourLabel(h.hour)} - ${hourLabel((h.hour + 1) % 24)}`, count: h.done })),
+    services: (st.top_services || []).map((s, i) => ({ label: s.name, percent: s.percent ?? 0, tone: tones[i % tones.length] })),
+    reviews,
+    raw: st,
+  }
+}
+export async function loadPerformance() {
+  const c = await myCounter().catch(() => null)
+  return performanceFromStats(await todayStats(c?.id))
+}
+
+// ---- الإحصائية اليومية السريعة
+export function dailyFromStats(st = {}) {
+  const p = st.periods || {}
+  return {
+    completedTickets: st.done_today ?? 0, completionTargetPercent: st.target_percent ?? 0,
+    averageWaitMinutes: st.avg_wait_minutes ?? 0, waitImprovementPercent: st.wait_vs_target_percent != null ? Math.max(0, 100 - st.wait_vs_target_percent) : 0,
+    waitingStudents: st.waiting_now ?? 0, expectedWaitMinutes: st.expected_clear_minutes ?? 0,
+    exceptionCount: (st.no_shows ?? 0) + (st.transfers ?? 0), noShows: st.no_shows ?? 0, transfers: st.transfers ?? 0,
+    periods: [
+      { label: 'الفترة الصباحية (قبل ١٢ ظهرًا)', tickets: p.morning?.done ?? 0, percent: p.morning?.percent ?? 0 },
+      { label: 'فترة الظهيرة وما بعدها', tickets: p.afternoon?.done ?? 0, percent: p.afternoon?.percent ?? 0 },
+    ],
+    peakTime: st.peak_hour != null ? `${hourLabel(st.peak_hour)} - ${hourLabel((st.peak_hour + 1) % 24)}` : '—',
+    services: (st.top_services || []).map((s) => ({ label: s.name, requests: s.count })),
+    recommendation: st.recommendation || '',
+  }
+}
+export async function loadDaily() {
+  const c = await myCounter().catch(() => null)
+  const st = await todayStats(c?.id)
+  return { daily: dailyFromStats(st), performance: performanceFromStats(st), counter: c }
+}
+
+// ---- طلبات المستندات (الموظف)
+export const listRequests = () => request('/requests?limit=200')
+export const approveRequest = (id) => request(`/requests/${id}/approve-documents`, { method: 'POST' })
+export const setRequestStatus = (id, status, staff_note) => request(`/requests/${id}`, { method: 'PATCH', body: { status, staff_note } })
+export async function documentBlobUrl(docId) {
+  const r = await request(`/documents/${docId}/file`, { raw: true })
+  return URL.createObjectURL(await r.blob())
+}
+const REQ_STATUS = { submitted: 'new', under_review: 'review', needs_changes: 'needs-documents', ready: 'approved', delivered: 'approved', rejected: 'rejected' }
+const fmtSize = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`)
+export function requestView(r) {
+  const missing = r.missing_documents || []
+  let status = REQ_STATUS[r.status] || 'review'
+  if ((status === 'new' || status === 'review') && missing.length) status = 'needs-documents'
+  const docs = (r.documents || []).map((d) => ({
+    id: d.id, name: d.original_name, fileName: d.original_name, size: fmtSize(d.size), mimeType: d.content_type, required: true,
+    type: d.content_type === 'application/pdf' ? 'PDF' : d.content_type === 'image/png' ? 'PNG' : 'JPG',
+  }))
+  missing.forEach((m) => docs.push({ name: m, required: true, missing: true, type: 'مطلوب' }))
+  return {
+    id: r.ticket?.number || `R-${r.id}`, requestId: r.id, student: r.student_name || '—', universityId: r.academic_year ? `الفرقة ${arN(r.academic_year)}` : '',
+    studentCode: r.student_code || '', department: '', service: r.service_name, status, documents: docs, fields: r.fields || {},
+    reason: r.staff_note || '', submittedAt: new Intl.DateTimeFormat('ar-EG', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(r.created_at)),
+    reviewedAt: ['approved', 'rejected', 'needs-documents'].includes(status) ? r.updated_at : null,
+  }
+}
+
+// ---- الدعم الفني
+export const openSupportTicket = ({ category, priority, description }) => request('/support/tickets', { method: 'POST', body: { category, priority, description } })
+export const supportPriority = { 'عادية': 'normal', 'متوسطة': 'medium', 'عاجلة': 'urgent' }

@@ -1,69 +1,12 @@
-import { useMemo, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import Navbar from '../components/layout/Navbar.jsx'
 import EmployeeHomeNavigation from '../components/layout/EmployeeHomeNavigation.jsx'
+import { dailyFromStats, loadDaily, performanceFromStats } from '../api.js'
 import './EmployeeDailyPerformancePage.css'
-
-const sampleWindowPerformance = {
-  completedToday: 42,
-  completedChangePercent: 12,
-  averageMinutes: 4.2,
-  averageTargetMinutes: 5,
-  callCommitmentPercent: 98,
-  studentRating: 4.9,
-  reviewCount: 55,
-  peakWindow: '11 ص - 12 م',
-  quality: [
-    { label: 'أسرع معاملة', value: 1.5, unit: 'دقيقة' },
-    { label: 'متوسط انتظار الطالب', value: 8, unit: 'دقائق' },
-    { label: 'تذاكر محولة', value: 3, unit: 'تذاكر' },
-    { label: 'حالات عدم الحضور', value: 2, unit: 'حالات' },
-  ],
-  hourlyTransactions: [
-    { label: '9 ص - 10 ص', count: 5 }, { label: '10 ص - 11 ص', count: 8 },
-    { label: '11 ص - 12 م', count: 14 }, { label: '12 م - 1 م', count: 11 },
-    { label: '1 م - 2 م', count: 8 }, { label: '2 م - 3 م', count: 4 },
-  ],
-  services: [
-    { label: 'استخراج شهادة قيد', percent: 45 }, { label: 'تجديد كارنيه', percent: 25 },
-    { label: 'بيان درجات', percent: 20 }, { label: 'أخرى', percent: 10 },
-  ],
-  reviews: [],
-}
-
-const sampleDailyStats = {
-  completedTickets: 42,
-  completionTargetPercent: 95,
-  averageWaitMinutes: 4.5,
-  waitImprovementPercent: 30,
-  waitingStudents: 6,
-  expectedWaitMinutes: 25,
-  exceptionCount: 3,
-  noShows: 2,
-  transfers: 1,
-  periods: [
-    { label: 'الفترة الصباحية (9 ص - 12 م)', tickets: 28, percent: 67 },
-    { label: 'فترة الظهيرة (12 م - 2 م)', tickets: 14, percent: 33 },
-  ],
-  peakTime: '10:30 ص - 11:30 ص',
-  services: [
-    { label: 'استخراج شهادة قيد', requests: 19 },
-    { label: 'تجديد كارنيه', requests: 12 },
-    { label: 'بيان درجات', requests: 8 },
-    { label: 'أخرى', requests: 3 },
-  ],
-  recommendation: 'الأداء اليوم ممتاز ومعدل الانتظار مستقر. يُنصح بالحفاظ على نفس وتيرة النداء لتخفيف الطابور قبل الساعة 2:00 م.',
-}
 
 function readJson(storage, key) {
   try { return JSON.parse(storage.getItem(key) || '{}') } catch { return {} }
-}
-
-function getDailyStats(routeData) {
-  const employee = readJson(window.localStorage, 'scq.employee.profile')
-  const saved = readJson(window.sessionStorage, 'scq.employee.daily-performance')
-  return { ...sampleDailyStats, ...employee.dailyPerformanceData, ...saved, ...routeData }
 }
 
 function Metric({ icon, label, value, unit, note, tone = 'purple', progress, badge }) {
@@ -354,12 +297,19 @@ async function downloadDailyPdf(dailyStats, windowPerformance, dateLabel, employ
 }
 
 export default function EmployeeDailyPerformancePage() {
-  const location = useLocation()
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState('')
   const employee = useMemo(() => readJson(window.localStorage, 'scq.employee.profile'), [])
-  const stats = useMemo(() => getDailyStats(location.state?.employeeDailyPerformanceData), [location.state?.employeeDailyPerformanceData])
-  const windowPerformance = useMemo(() => ({ ...sampleWindowPerformance, ...readJson(window.sessionStorage, 'scq.employee.performance'), ...employee.performanceData, ...location.state?.employeePerformanceData }), [employee.performanceData, location.state?.employeePerformanceData])
+  const [stats, setStats] = useState(() => dailyFromStats())
+  const [windowPerformance, setWindowPerformance] = useState(() => performanceFromStats())
+  const [counterName, setCounterName] = useState('')
+  const [loadError, setLoadError] = useState('')
+  useEffect(() => {
+    let on = true
+    const load = () => loadDaily().then((r) => { if (!on) return; setStats(r.daily); setWindowPerformance(r.performance); setCounterName(r.counter?.name || '') }).catch((e) => on && setLoadError(e.message))
+    load(); const t = setInterval(load, 15000)
+    return () => { on = false; clearInterval(t) }
+  }, [])
   const periods = Array.isArray(stats.periods) ? stats.periods : []
   const services = Array.isArray(stats.services) ? stats.services : []
   const employeeName = employee.name || window.sessionStorage.getItem('scq.employee.name') || 'الموظف'
@@ -381,7 +331,7 @@ export default function EmployeeDailyPerformancePage() {
     <main className="employee-daily-main">
       <EmployeeHomeNavigation active="إحصائية سريعة للأداء اليومي" />
       <header className="employee-daily-hero">
-        <div><span className="employee-daily-eyebrow"><i className="bi bi-graph-up-arrow" /> لوحة تحكم الموظف • شباك 1</span><h1>إحصائية سريعة للأداء اليومي</h1><p>ملخص فوري ومباشر لحركة الطابور وإنجازات شباك 1 (شؤون الطلاب) خلال اليوم</p></div>
+        <div><span className="employee-daily-eyebrow"><i className="bi bi-graph-up-arrow" /> لوحة تحكم الموظف • {counterName || 'الشباك'}</span><h1>إحصائية سريعة للأداء اليومي</h1><p>ملخص فوري ومباشر لحركة الطابور وإنجازات شباك 1 (شؤون الطلاب) خلال اليوم</p></div>
         <span className="employee-daily-update"><i /> تحديث تلقائي • اليوم</span>
       </header>
 
@@ -410,6 +360,7 @@ export default function EmployeeDailyPerformancePage() {
       </div>
 
       <aside className="employee-daily-recommendation"><span className="employee-daily-recommendation__icon"><i className="bi bi-stars" /></span><div><strong>توصية سريعة للنظام</strong><p>{stats.recommendation || 'لا توجد توصية حاليًا.'}</p></div><button className="employee-daily-export" onClick={exportPdf} disabled={exporting}><i className={`bi ${exporting ? 'bi-hourglass-split' : 'bi-file-earmark-pdf'}`} /> {exporting ? 'جارٍ تجهيز PDF...' : 'تصدير ملخص اليوم (PDF)'}</button></aside>
+      {loadError && <p className="employee-daily-export-error" role="alert">{loadError}</p>}
       {exportError && <p className="employee-daily-export-error" role="alert">{exportError}</p>}
     </main>
   </div>

@@ -1,54 +1,16 @@
-import { useMemo } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import Navbar from '../components/layout/Navbar.jsx'
 import EmployeeHomeNavigation from '../components/layout/EmployeeHomeNavigation.jsx'
+import { loadPerformance } from '../api.js'
 import './EmployeePerformancePage.css'
 
 const profileKey = 'scq.employee.profile'
 
-const demoPerformance = {
-  completedToday: 42,
-  completedChangePercent: 12,
-  averageMinutes: 4.2,
-  averageTargetMinutes: 5,
-  callCommitmentPercent: 98,
-  studentRating: 4.9,
-  reviewCount: 55,
-  peakWindow: '11 ص - 12 م',
-  quality: [
-    { key: 'fastest', label: 'أسرع معاملة', value: 1.5, unit: 'دقيقة', icon: 'bi-lightning-charge-fill', tone: 'green' },
-    { key: 'wait', label: 'متوسط انتظار الطالب', value: 8, unit: 'دقائق', icon: 'bi-hourglass-split', tone: 'purple' },
-    { key: 'transfer', label: 'تذاكر محولة', value: 3, unit: 'تذاكر', icon: 'bi-arrow-left-right', tone: 'purple' },
-    { key: 'noShow', label: 'حالات عدم الحضور', value: 2, unit: 'حالات', icon: 'bi-person-x-fill', tone: 'red' },
-  ],
-  hourlyTransactions: [
-    { label: '9 ص - 10 ص', count: 5 },
-    { label: '10 ص - 11 ص', count: 8 },
-    { label: '11 ص - 12 م', count: 14 },
-    { label: '12 م - 1 م', count: 11 },
-    { label: '1 م - 2 م', count: 8 },
-    { label: '2 م - 3 م', count: 4 },
-  ],
-  services: [
-    { label: 'استخراج شهادة قيد', percent: 45, tone: 'purple' },
-    { label: 'تجديد كارنيه', percent: 25, tone: 'violet' },
-    { label: 'بيان درجات', percent: 20, tone: 'green' },
-    { label: 'أخرى', percent: 10, tone: 'gray' },
-  ],
-  reviews: [
-    { name: 'سارة محمود • الفرقة الثالثة', text: 'سرعة ممتازة في استخراج شهادة القيد، والموظف تعامل باحترام وأنهى الإجراء في دقائق.', rating: 5 },
-    { name: 'يوسف إبراهيم • الفرقة الأولى', text: 'النظام واضح والإجراءات سهلة، وتم توجيهي للخدمة المناسبة بسرعة.', rating: 5 },
-    { name: 'ندى عادل • الفرقة الرابعة', text: 'تجربة سلسة ومنظمة، شكرًا لكم على حسن التنظيم.', rating: 5 },
-  ],
-}
+const emptyPerformance = { quality: [], hourlyTransactions: [], services: [], reviews: [] }
 
 function readEmployee() {
   try { return JSON.parse(window.localStorage.getItem(profileKey) || '{}') } catch { return {} }
-}
-
-function readSavedPerformance() {
-  try { return JSON.parse(window.sessionStorage.getItem('scq.employee.performance') || '{}') } catch { return {} }
 }
 
 function MetricCard({ icon, label, value, suffix, footnote, tone = 'purple', rating = false }) {
@@ -61,13 +23,19 @@ function MetricCard({ icon, label, value, suffix, footnote, tone = 'purple', rat
 }
 
 export default function EmployeePerformancePage() {
-  const location = useLocation()
   const employee = useMemo(readEmployee, [])
-  const performance = useMemo(() => ({ ...demoPerformance, ...readSavedPerformance(), ...employee.performanceData, ...location.state?.employeePerformanceData }), [employee.performanceData, location.state?.employeePerformanceData])
-  const hourlyTransactions = Array.isArray(performance.hourlyTransactions) ? performance.hourlyTransactions : demoPerformance.hourlyTransactions
-  const services = Array.isArray(performance.services) ? performance.services : demoPerformance.services
-  const quality = Array.isArray(performance.quality) ? performance.quality : demoPerformance.quality
-  const reviews = Array.isArray(performance.reviews) ? performance.reviews : demoPerformance.reviews
+  const [performance, setPerformance] = useState(emptyPerformance)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let on = true
+    const load = () => loadPerformance().then((p) => on && setPerformance(p)).catch((e) => on && setError(e.message))
+    load(); const t = setInterval(load, 15000)
+    return () => { on = false; clearInterval(t) }
+  }, [])
+  const hourlyTransactions = performance.hourlyTransactions
+  const services = performance.services
+  const quality = performance.quality
+  const reviews = performance.reviews
   const maxHourlyCount = Math.max(1, ...hourlyTransactions.map((item) => Number(item.count) || 0))
   const employeeName = employee.name || window.sessionStorage.getItem('scq.employee.name') || 'الموظف'
   const peakPeriod = performance.peakWindow || hourlyTransactions.reduce((peak, item) => (Number(item.count) > Number(peak?.count || 0) ? item : peak), null)?.label || '—'
@@ -83,11 +51,12 @@ export default function EmployeePerformancePage() {
           <h1>أداء الشباك ومؤشرات الكفاءة</h1>
           <p>متابعة لحظية لمعدلات إنجاز المعاملات، ومتوسط زمن الخدمة، ومؤشرات رضا الطلاب في {employee.windowName || employee.department || 'شباك 1 (شؤون الطلاب)'}.</p>
         </div>
-        <span className="employee-performance-hero__status"><i /> الشباك نشط • أداء ممتاز</span>
+        <span className="employee-performance-hero__status"><i /> مؤشرات اليوم الحالية</span>
       </header>
 
+      {error && <p role="alert" style={{ color: '#c0392b' }}>{error}</p>}
       <section className="employee-performance-metrics" aria-label="مؤشرات الأداء الرئيسية">
-        <MetricCard icon="bi-check2-circle" label="المعاملات المنجزة اليوم" value={performance.completedToday ?? 0} suffix="معاملة" footnote={`زيادة ${performance.completedChangePercent ?? 0}% عن المعدل`} tone="green" />
+        <MetricCard icon="bi-check2-circle" label="المعاملات المنجزة اليوم" value={performance.completedToday ?? 0} suffix="معاملة" footnote={performance.raw?.done_change_percent != null ? `${performance.completedChangePercent}% مقارنة بأمس` : 'لا مقارنة بعد'} tone="green" />
         <MetricCard icon="bi-stopwatch" label="متوسط زمن المعاملة" value={performance.averageMinutes ?? 0} suffix="دقيقة" footnote={`ضمن الهدف ${performance.averageTargetMinutes ?? 0} دقائق`} />
         <MetricCard icon="bi-megaphone-fill" label="معدل الالتزام بالنداء" value={`${performance.callCommitmentPercent ?? 0}%`} suffix="" footnote="استجابة فورية" tone="lime" />
         <MetricCard icon="bi-star-fill" label="تقييم رضا الطلاب" value={performance.studentRating ?? 0} suffix="/ 5" footnote={`من ${performance.reviewCount ?? reviews.length} تقييم`} rating />
