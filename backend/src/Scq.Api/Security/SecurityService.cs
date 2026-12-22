@@ -18,6 +18,16 @@ public class SecurityService(IOptions<ScqOptions> opt)
     public string HashNid(string nid) => Sha256(o.NidPepper + nid.Trim());
     public static string Sha256(string s) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(s))).ToLowerInvariant();
 
+    /// <summary>توقيع قصير لروابط عامة (التحقق من الشهادة، رفع الموبايل): محدش يقدر يزوّره من غير السر.</summary>
+    public string Sign(string data)
+    {
+        using var h = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(o.JwtSecret + "|links"));
+        return Convert.ToBase64String(h.ComputeHash(System.Text.Encoding.UTF8.GetBytes(data)))
+            .Replace('+', '-').Replace('/', '_').TrimEnd('=')[..22];
+    }
+    public bool CheckSign(string data, string sig) =>
+        System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(System.Text.Encoding.UTF8.GetBytes(Sign(data)), System.Text.Encoding.UTF8.GetBytes(sig ?? ""));
+
     public static string HashPassword(string pw) => BCrypt.Net.BCrypt.HashPassword(pw);
     public static bool VerifyPassword(string pw, string hash)
     {

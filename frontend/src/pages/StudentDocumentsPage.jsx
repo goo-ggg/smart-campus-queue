@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import Navbar from '../components/layout/Navbar.jsx'
-import { resolveService } from '../api.js'
+import { createRelay, relayFile, relayList, relayQrUrl, resolveService } from '../api.js'
 import BookingSteps from '../components/booking/BookingSteps.jsx'
 import './StudentDocumentsPage.css'
 
@@ -70,6 +70,28 @@ export default function StudentDocumentsPage() {
     return () => { on = false }
   }, [serviceId, transactionId])
   const [success, setSuccess] = useState(false)
+  // رفع من الموبايل: QR بيفتح صفحة على الموبايل، والصور بتوصل هنا لوحدها
+  const [relay, setRelay] = useState(null)
+  const startRelay = async () => {
+    setError('')
+    try {
+      const { token } = await createRelay(cameraTargets)
+      setRelay({ token, qr: await relayQrUrl(token), seen: [] })
+    } catch (e) { setError(e.message) }
+  }
+  useEffect(() => {
+    if (!relay) return undefined
+    const t = setInterval(async () => {
+      try {
+        const list = await relayList(relay.token)
+        const fresh = list.filter((f) => !relay.seen.includes(f.id))
+        if (!fresh.length) return
+        setRelay((r) => r && { ...r, seen: [...r.seen, ...fresh.map((f) => f.id)] })
+        for (const f of fresh) { const file = await relayFile(relay.token, f); setFiles((cur) => ({ ...cur, [f.key]: file })) }
+      } catch (e) { if (e.status === 410) { setRelay(null); setError('رابط الموبايل انتهى، اعمل QR جديد.') } }
+    }, 3000)
+    return () => clearInterval(t)
+  }, [relay])
 
   const addFile = (key, file) => {
     if (!file) return
@@ -177,6 +199,12 @@ export default function StudentDocumentsPage() {
             <input id="documents-camera-input" className="documents-camera-input" type="file" accept="image/*" capture="environment" onChange={(event) => { addFile(cameraTarget, event.target.files?.[0]); event.target.value = '' }} />
             <label className="documents-camera-button" htmlFor="documents-camera-input"><i className="bi bi-camera" /> افتح الكاميرا</label>
             <small><i className="bi bi-shield-check" /> الصورة هتترفق بالمستند المختار</small>
+            <div className="documents-relay">
+              {relay ? <>
+                <img src={relay.qr} alt="امسح الرمز بموبايلك" />
+                <small><i className="bi bi-phone" /> امسح الرمز بكاميرا الموبايل وصوّر المستندات، وهتظهر هنا لوحدها ({relay.seen.length} وصل)</small>
+              </> : <button type="button" className="documents-relay__btn" onClick={startRelay}><i className="bi bi-qr-code-scan" /> صوّر من موبايلك بـ QR</button>}
+            </div>
           </section>
           <section className="documents-sidebar__card documents-sidebar__card--tips">
             <h2><i className="bi bi-lightbulb" /> نصائح قبل الرفع</h2>

@@ -1,0 +1,24 @@
+.student-requests-page{min-height:100vh;background:#f7f5ff}
+.student-requests{max-width:920px;margin:0 auto;padding:28px 16px 60px}
+.student-requests__head h1{font-size:26px;font-weight:800;color:#3b0764;display:flex;gap:10px;align-items:center}
+.student-requests__head p{color:#6b7280;margin:6px 0 22px}
+.student-requests__error{background:#fef2f2;color:#b91c1c;padding:10px 14px;border-radius:12px}
+.student-requests__empty{text-align:center;color:#6b7280;padding:40px 0}
+.student-requests__empty i{font-size:42px;color:#c4b5fd}
+.student-requests__list{display:grid;gap:16px}
+.req-card{background:#fff;border:1px solid #ede9fe;border-radius:18px;padding:18px 20px;box-shadow:0 4px 16px #5b21b60d}
+.req-card__top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.req-card h2{font-size:17px;font-weight:800;margin:0 0 4px;color:#1f1147}
+.req-card small{color:#6b7280}
+.req-pill{display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap}
+.req-pill--info{background:#eff6ff;color:#1d4ed8}.req-pill--warn{background:#fffbeb;color:#b45309}
+.req-pill--bad{background:#fef2f2;color:#b91c1c}.req-pill--good{background:#ecfdf5;color:#047857}.req-pill--done{background:#f3f4f6;color:#374151}
+.req-steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0;margin:16px 0 4px}
+.req-steps li{font-size:12px;color:#9ca3af;text-align:center;display:grid;gap:6px}
+.req-steps li span{height:6px;border-radius:6px;background:#ede9fe}
+.req-steps li.is-on{color:#5b21b6;font-weight:700}.req-steps li.is-on span{background:linear-gradient(90deg,#7c3aed,#a855f7)}
+.req-note,.req-meta{margin:10px 0 0;font-size:13.5px;color:#374151;display:flex;gap:6px}
+.req-note--warn{color:#b45309}
+.student-requests__btn{margin-top:14px;display:inline-flex;gap:8px;align-items:center;border:0;border-radius:12px;padding:10px 18px;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;font-weight:700;text-decoration:none;cursor:pointer}
+.student-requests__btn:disabled{opacity:.6}
+@media (max-width:560px){.req-steps{grid-template-columns:repeat(2,1fr)}}

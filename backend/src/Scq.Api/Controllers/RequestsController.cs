@@ -28,7 +28,7 @@ public class RequestsController(AppDbContext db, QueueService queue, Views views
         [R.Ready] = "جاهز للاستلام", [R.Delivered] = "تم الاستلام", [R.Rejected] = "مرفوض",
     };
     /// <summary>نوع الملف من محتواه الحقيقي (أول بايتات) لا من اسمه.</summary>
-    static (string type, string ext)? Sniff(byte[] d) =>
+    internal static (string type, string ext)? Sniff(byte[] d) =>
         d.Length >= 4 && d[0] == '%' && d[1] == 'P' && d[2] == 'D' && d[3] == 'F' ? ("application/pdf", ".pdf")
         : d.Length >= 4 && d[0] == 0x89 && d[1] == 'P' && d[2] == 'N' && d[3] == 'G' ? ("image/png", ".png")
         : d.Length >= 3 && d[0] == 0xFF && d[1] == 0xD8 && d[2] == 0xFF ? ("image/jpeg", ".jpg") : null;

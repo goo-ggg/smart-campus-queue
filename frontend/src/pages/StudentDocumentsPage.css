@@ -130,3 +130,10 @@
   .documents-back { flex: 0 0 auto; padding-inline: 9px; font-size: 12.5px; }
   .documents-continue { flex: 1; padding-inline: 8px; font-size: 12.5px; white-space: normal; }
 }
+
+/* رفع من الموبايل بـ QR */
+.documents-relay{margin-top:14px;padding-top:14px;border-top:1px dashed #ddd6fe;text-align:center}
+.documents-relay img{width:170px;height:170px;border-radius:12px;background:#fff;padding:6px;border:1px solid #ede9fe}
+.documents-relay small{display:block;margin-top:8px}
+.documents-relay__btn{width:100%;display:inline-flex;justify-content:center;gap:8px;align-items:center;padding:10px;border-radius:12px;border:1px solid #c4b5fd;background:#f5f3ff;color:#5b21b6;font-weight:700;cursor:pointer}
+@media (max-width:900px){.documents-relay{display:none}}

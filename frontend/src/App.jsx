@@ -24,6 +24,9 @@ import StudentDocumentsPage from './pages/StudentDocumentsPage.jsx'
 import StudentBookingPage from './pages/StudentBookingPage.jsx'
 import StudentTicketPage from './pages/StudentTicketPage.jsx'
 import UsagePolicyPage from './pages/UsagePolicyPage.jsx'
+import StudentRequestsPage from './pages/StudentRequestsPage.jsx'
+import VerifyPage from './pages/VerifyPage.jsx'
+import MobileUploadPage from './pages/MobileUploadPage.jsx'
 import Footer from './components/layout/Footer.jsx'
 
 function AppContent() {
@@ -58,6 +61,9 @@ function AppContent() {
         <Route path="/admin/import" element={<AdminImportPage />} />
         <Route path="/policies" element={<UsagePolicyPage />} />
         <Route path="/display" element={<DisplayPage />} />
+        <Route path="/student/requests" element={<StudentRequestsPage />} />
+        <Route path="/verify/:code" element={<VerifyPage />} />
+        <Route path="/m/upload/:token" element={<MobileUploadPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </div>

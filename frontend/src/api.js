@@ -386,3 +386,33 @@ export async function disablePush() {
   await request('/push/unsubscribe', { method: 'POST', body: { endpoint: sub.endpoint } }).catch(() => {})
   await sub.unsubscribe()
 }
+
+// ---------------- طلباتي + الشهادة + التحقق
+export const myRequests = () => request('/requests/mine')
+export async function downloadCertificate(id) {
+  const r = await request(`/requests/${id}/certificate.pdf`, { raw: true })
+  const url = URL.createObjectURL(await r.blob())
+  const a = Object.assign(document.createElement('a'), { href: url, download: `certificate-REQ-${String(id).padStart(5, '0')}.pdf` })
+  document.body.appendChild(a); a.click(); a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+}
+export const verifyCertificate = (code) => request(`/verify/${encodeURIComponent(code)}`)
+
+// ---------------- رفع المستندات من الموبايل بـ QR
+export const createRelay = (targets) => request('/relay', { method: 'POST', body: { targets } })
+export const relayInfo = (token) => request(`/relay/${token}`)
+export async function relayQrUrl(token) {
+  const r = await request(`/relay/${token}/qr.png`, { raw: true })
+  return URL.createObjectURL(await r.blob())
+}
+export const relayList = (token) => request(`/relay/${token}/files`)
+export async function relayFile(token, f) {
+  const r = await request(`/relay/${token}/files/${f.id}`, { raw: true })
+  return new File([await r.blob()], f.name, { type: f.type })
+}
+export function relayUpload(token, key, file) {
+  const form = new FormData()
+  form.append('key', key)
+  form.append('file', file, file.name || 'photo.jpg')
+  return request(`/relay/${token}/files`, { method: 'POST', form, retry: false })
+}

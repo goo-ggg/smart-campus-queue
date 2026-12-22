@@ -72,6 +72,7 @@ export default function Navbar({ variant = 'landing', backLabel = 'العودة 
           </>
         ) : isStudent || isEmployee ? (
           <>
+            {isStudent && <Link className="navbar__user" to="/student/requests" aria-label="طلباتي"><i className="bi bi-folder2-open" /><span>طلباتي</span></Link>}
             <Link className="navbar__user" title={userName} to={isEmployee ? '/employee/account' : '/student/profile'} aria-label={`${isEmployee ? 'حساب الموظف' : 'حساب الطالب'} ${firstName}`}><i className="bi bi-person-fill" /><span>{firstName}</span></Link>
             <Brand variant="account" />
           </>
