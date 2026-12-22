@@ -45,6 +45,13 @@ public class FakeMailer(IOptions<ScqOptions> o, ILogger<Mailer> l) : Mailer(o, l
     public override Task Send(string to, string subject, string body) { lock (Sent) Sent.Add((to, subject, body)); return Task.CompletedTask; }
 }
 
+/// <summary>إشعارات موبايل وهمية تحفظ اللي اتبعت بدل ما تكلم المتصفح.</summary>
+public class FakePushSender(IOptions<ScqOptions> o, IServiceScopeFactory sc, ILogger<PushSender> l) : PushSender(o, sc, l)
+{
+    public readonly List<(string endpoint, string title)> Sent = new();
+    public override Task Send(PushSubscription s, string title, string body) { lock (Sent) Sent.Add((s.Endpoint, title)); return Task.CompletedTask; }
+}
+
 /// <summary>بيئة اختبار (نفس conftest.py): قسمان + 3 خدمات + 3 شبابيك + 6 طلاب + 5 موظفين.
 /// AI: لو SCQ_TEST_AI_URL موجود نستخدم خدمة Python الحقيقية، وإلا AiDown.</summary>
 public sealed class Env : IDisposable
@@ -55,6 +62,7 @@ public sealed class Env : IDisposable
     readonly string dir = Path.Combine(Path.GetTempPath(), "scq-test-" + Guid.NewGuid().ToString("N"));
     readonly WebApplicationFactory<Program> app;
     public readonly HttpClient C;
+    public FakePushSender Push => (FakePushSender)app.Services.GetRequiredService<PushSender>();
     public FakeMailer Mail => (FakeMailer)app.Services.GetRequiredService<Mailer>();
     public int Dept, Dept2, S1, S2, S3;
 
@@ -72,6 +80,7 @@ public sealed class Env : IDisposable
         app = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b.ConfigureTestServices(s =>
         {
             s.AddSingleton<Mailer, FakeMailer>();
+            s.AddSingleton<PushSender, FakePushSender>();
             if (!RealAi) s.AddSingleton<IAiClient, AiDown>();
             if (tweak != null) s.PostConfigure(tweak);
         }));

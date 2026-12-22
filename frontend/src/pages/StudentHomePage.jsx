@@ -4,6 +4,7 @@ import { arriveTicket, cancelTicket, currentTicket, loadHomeDashboard } from '..
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import Navbar from '../components/layout/Navbar.jsx'
 import TicketQrCode from '../components/booking/TicketQrCode.jsx'
+import PushButton from '../components/PushButton.jsx'
 import './StudentHomePage.css'
 
 const serviceCategories = [
@@ -166,6 +167,7 @@ export default function StudentHomePage() {
           <div className="student-welcome__badge"><i className="bi bi-stars" /> بوابة الطالب الذكية <span>•</span> العام الجامعي {dashboard.academicYear}</div>
           <h1>أهلاً بك، <strong>{studentName}</strong> <span className="student-welcome__wave" aria-hidden="true">👋</span></h1>
           <p>{activeTicket ? 'تابع تذكرتك الجامعية، وتعرّف على حالة الشباك والمستندات المطلوبة قبل التوجه للكلية.' : 'هذه منصتك الجامعية لمتابعة خدمات الكلية وحجز دورك بسهولة. اختار الخدمة المناسبة، واحصل على رقمك دون انتظار.'}</p>
+          <PushButton className="student-push-btn" />
         </section>
 
         {activeTicket ? <div className="student-active-dashboard">

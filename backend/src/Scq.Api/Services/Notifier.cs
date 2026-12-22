@@ -11,6 +11,7 @@ public class Outbox
 {
     public readonly List<(string room, object payload)> Ws = new();
     public readonly List<(string to, string subject, string body)> Emails = new();
+    public readonly List<(PushSubscription sub, string title, string body)> Pushes = new();
 }
 
 public class Notifier(AppDbContext db, Outbox outbox, IOptions<ScqOptions> opt)
@@ -25,6 +26,9 @@ public class Notifier(AppDbContext db, Outbox outbox, IOptions<ScqOptions> opt)
         outbox.Ws.Add(($"user:{user.Id}", new { type = "notification", kind, title, body }));
         if (!string.IsNullOrEmpty(user.Email) && !string.IsNullOrEmpty(o.SmtpHost) && user.Pref("email"))
             outbox.Emails.Add((user.Email!, title, body));
+        if (!string.IsNullOrEmpty(o.VapidPrivateKey) && user.Pref("push"))
+            foreach (var s in db.PushSubscriptions.Where(x => x.UserId == user.Id).ToList())
+                outbox.Pushes.Add((s, title, body));
     }
 
     public void NotifyStudent(Student? s, string title, string body, string kind = "info") => Notify(s?.User, title, body, kind);
@@ -51,17 +55,43 @@ public class Mailer(IOptions<ScqOptions> opt, ILogger<Mailer> log)
     }
 }
 
+/// <summary>يبعت إشعار الموبايل (Web Push). الاشتراك اللي انتهى (404/410) بيتمسح.</summary>
+public class PushSender(IOptions<ScqOptions> opt, IServiceScopeFactory scopes, ILogger<PushSender> log)
+{
+    readonly ScqOptions o = opt.Value;
+    readonly WebPush.WebPushClient client = new();
+    public virtual async Task Send(PushSubscription s, string title, string body)
+    {
+        if (string.IsNullOrEmpty(o.VapidPrivateKey) || string.IsNullOrEmpty(o.VapidPublicKey)) return;
+        try
+        {
+            var payload = System.Text.Json.JsonSerializer.Serialize(new { title, body, url = "/student/home" });
+            await client.SendNotificationAsync(new WebPush.PushSubscription(s.Endpoint, s.P256dh, s.Auth), payload,
+                new WebPush.VapidDetails(o.VapidSubject, o.VapidPublicKey, o.VapidPrivateKey));
+        }
+        catch (WebPush.WebPushException e) when (e.StatusCode is HttpStatusCode.Gone or HttpStatusCode.NotFound)
+        {
+            using var scope = scopes.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.PushSubscriptions.RemoveRange(db.PushSubscriptions.Where(x => x.Endpoint == s.Endpoint));
+            await db.SaveChangesAsync();
+        }
+        catch (Exception e) { log.LogError(e, "push failed"); }   // الإشعار لا يوقف النظام
+    }
+}
+
 /// <summary>يرسل محتوى الـ Outbox بعد الـ commit (في الخلفية حتى لا يتأخر الرد).</summary>
-public class Dispatcher(Outbox outbox, Realtime rt, Mailer mailer)
+public class Dispatcher(Outbox outbox, Realtime rt, Mailer mailer, PushSender push)
 {
     public void Flush()
     {
-        var ws = outbox.Ws.ToList(); var mails = outbox.Emails.ToList();
-        outbox.Ws.Clear(); outbox.Emails.Clear();
+        var ws = outbox.Ws.ToList(); var mails = outbox.Emails.ToList(); var pushes = outbox.Pushes.ToList();
+        outbox.Ws.Clear(); outbox.Emails.Clear(); outbox.Pushes.Clear();
         _ = Task.Run(async () =>
         {
             foreach (var (room, p) in ws) await rt.Broadcast(room, p);
             foreach (var (to, s, b) in mails) await mailer.Send(to, s, b);
+            foreach (var (sub, t, b) in pushes) await push.Send(sub, t, b);
         });
     }
 }

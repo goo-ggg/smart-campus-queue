@@ -356,3 +356,33 @@ export const importStudents = (year, file) => { const form = new FormData(); for
 export const importStaff = (file) => { const form = new FormData(); form.append('file', file, file.name); return request('/admin/staff/import', { method: 'POST', form }) }
 export const adminResetPassword = (nationalId, newPassword) =>
   request('/admin/users/reset-password', { method: 'POST', body: { national_id: digits(nationalId), new_password: newPassword } })
+
+// ---------------- إشعارات الموبايل (Web Push)
+export const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+const b64ToBytes = (s) => {
+  const raw = atob((s + '='.repeat((4 - (s.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/'))
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0))
+}
+export async function pushEnabled() {
+  if (!pushSupported() || Notification.permission !== 'granted') return false
+  const reg = await navigator.serviceWorker.getRegistration()
+  return Boolean(reg && (await reg.pushManager.getSubscription()))
+}
+export async function enablePush() {
+  if (!pushSupported()) throw new ApiError(0, 'المتصفح ده مش بيدعم الإشعارات. على الآيفون ضيف الموقع للشاشة الرئيسية الأول.')
+  const { public_key: key, enabled } = await request('/push/key')
+  if (!enabled || !key) throw new ApiError(0, 'الإشعارات مش متفعلة على السيرفر لسه.')
+  if ((await Notification.requestPermission()) !== 'granted') throw new ApiError(0, 'لازم تسمح بالإشعارات من إعدادات المتصفح.')
+  const reg = await navigator.serviceWorker.register('/sw.js')
+  await navigator.serviceWorker.ready
+  const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) })
+  await request('/push/subscribe', { method: 'POST', body: sub.toJSON() })
+  return true
+}
+export async function disablePush() {
+  const reg = pushSupported() && await navigator.serviceWorker.getRegistration()
+  const sub = reg && await reg.pushManager.getSubscription()
+  if (!sub) return
+  await request('/push/unsubscribe', { method: 'POST', body: { endpoint: sub.endpoint } }).catch(() => {})
+  await sub.unsubscribe()
+}

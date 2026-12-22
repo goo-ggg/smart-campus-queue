@@ -4,13 +4,13 @@ import 'bootstrap-icons/font/bootstrap-icons.css'
 import Navbar from '../components/layout/Navbar.jsx'
 import BookingSteps from '../components/booking/BookingSteps.jsx'
 import TicketQrCode from '../components/booking/TicketQrCode.jsx'
+import PushButton from '../components/PushButton.jsx'
 import './StudentTicketPage.css'
 
 export default function StudentTicketPage() {
   const { serviceId, transactionId } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
-  const [reminderSet, setReminderSet] = useState(false)
   const student = location.state?.student || { name: window.sessionStorage.getItem('scq.student.name') || 'الطالب' }
   const service = location.state?.service
   const transaction = location.state?.transaction
@@ -93,7 +93,7 @@ export default function StudentTicketPage() {
 
       <div className="ticket-actions">
         <button type="button" className="ticket-action ticket-action--primary" onClick={() => { window.localStorage.setItem('scq.student.active-ticket', JSON.stringify(activeTicketRecord)); navigate('/student/home', { state: { student, activeTicket: activeTicketRecord, hasActiveTicket: true } }) }}><i className="bi bi-house" /> الانتهاء والعودة للرئيسية</button>
-        <button type="button" className={`ticket-action ticket-action--soft${reminderSet ? ' is-done' : ''}`} onClick={() => setReminderSet((value) => !value)}><i className={`bi ${reminderSet ? 'bi-bell-fill' : 'bi-bell'}`} /> {reminderSet ? 'تم تفعيل التنبيه' : 'تنبيه تذكرتك القادمة'}</button>
+        <PushButton className="ticket-action ticket-action--soft" />
         <button type="button" className="ticket-action ticket-action--back" onClick={backToBooking}><i className="bi bi-arrow-right" /> الرجوع لتعديل الموعد</button>
       </div>
     </main>

@@ -31,6 +31,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<SecurityService>();
 builder.Services.AddSingleton<Realtime>();
 builder.Services.AddSingleton<Mailer>();
+builder.Services.AddSingleton<PushSender>();
 builder.Services.AddScoped<Outbox>();
 builder.Services.AddScoped<Notifier>();
 builder.Services.AddScoped<Dispatcher>();

@@ -19,6 +19,9 @@ public class ScqOptions
     public string? SmtpUser { get; set; }
     public string? SmtpPassword { get; set; }
     public string? SmtpFrom { get; set; }
+    public string? VapidPublicKey { get; set; }        // إشعارات الموبايل: cmd:vapid-keys يولّدهم
+    public string? VapidPrivateKey { get; set; }
+    public string VapidSubject { get; set; } = "mailto:team@smart-campus-queue.invalid";
     public string FrontendUrl { get; set; } = "http://localhost:5173";
     public string KioskKey { get; set; } = "change-me-kiosk";
     public string CorsOrigins { get; set; } = "http://localhost:5173";

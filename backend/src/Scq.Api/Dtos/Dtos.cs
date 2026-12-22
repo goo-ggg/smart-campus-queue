@@ -243,3 +243,7 @@ public record FeedbackIn([Required, RegularExpression("^(suggestion|complaint)$"
 public record SupportIn(int? CounterId, [Required, MinLength(2), MaxLength(60)] string Category,
     [RegularExpression("^(normal|medium|urgent)$", ErrorMessage = "الأولوية: normal أو medium أو urgent")] string Priority = "normal",
     [MaxLength(2000)] string Description = "");
+
+public class PushKeysIn { [Required, MaxLength(200)] public string P256dh { get; set; } = ""; [Required, MaxLength(100)] public string Auth { get; set; } = ""; }
+public class PushSubscribeIn { [Required, Url, MaxLength(1000)] public string Endpoint { get; set; } = ""; [Required] public PushKeysIn Keys { get; set; } = new(); }
+public class PushUnsubscribeIn { [Required] public string Endpoint { get; set; } = ""; }

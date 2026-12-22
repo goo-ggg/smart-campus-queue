@@ -11,7 +11,8 @@ namespace Scq.Api.Cli;
 ///   dotnet run -- cmd:import-staff staff.xlsx
 ///   dotnet run -- cmd:seed-catalog
 ///   dotnet run -- cmd:seed-fake-staff 12
-///   dotnet run -- cmd:train-wait-model</summary>
+///   dotnet run -- cmd:train-wait-model
+///   dotnet run -- cmd:vapid-keys   (مفاتيح إشعارات الموبايل)</summary>
 public static class Commands
 {
     public static async Task<int> Run(IServiceProvider root, string[] args)
@@ -50,6 +51,12 @@ public static class Commands
                 var rows = TrainingRows(db);
                 var r = await sp.GetRequiredService<IAiClient>().TrainWait(rows);
                 Console.WriteLine(r?.ToJsonString() ?? "خدمة الذكاء الاصطناعي غير متاحة");
+                return 0;
+            }
+            case "vapid-keys":
+            {
+                var k = WebPush.VapidHelper.GenerateVapidKeys();
+                Console.WriteLine($"Scq__VapidPublicKey={k.PublicKey}\nScq__VapidPrivateKey={k.PrivateKey}");
                 return 0;
             }
             default:

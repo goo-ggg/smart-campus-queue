@@ -14,3 +14,6 @@ createRoot(document.getElementById('root')).render(
 )
 
 startMotion()
+
+// إشعارات الموبايل: تسجيل الـ service worker لو المتصفح بيدعمه
+if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('/sw.js').catch(() => {})

@@ -25,6 +25,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Document> Documents => Set<Document>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<Rating> Ratings => Set<Rating>();
+    public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<Feedback> Feedback => Set<Feedback>();
     public DbSet<SupportTicket> SupportTickets => Set<SupportTicket>();
@@ -69,6 +70,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         m.Entity<User>().HasOne(x => x.StaffProfile).WithMany().HasForeignKey(x => x.StaffId);
         m.Entity<User>().Ignore(x => x.DepartmentId).Ignore(x => x.FullName);
         m.Entity<PasswordReset>().ToTable("password_resets").HasIndex(x => x.TokenHash).IsUnique();
+        m.Entity<PushSubscription>().ToTable("push_subscriptions").HasIndex(x => x.Endpoint).IsUnique();
+        m.Entity<PushSubscription>().HasIndex(x => x.UserId);
         m.Entity<Service>().ToTable("services");
         m.Entity<Service>().HasMany(x => x.RequiredDocuments).WithOne().HasForeignKey(x => x.ServiceId).OnDelete(DeleteBehavior.Cascade);
         m.Entity<RequiredDocument>().ToTable("required_documents");

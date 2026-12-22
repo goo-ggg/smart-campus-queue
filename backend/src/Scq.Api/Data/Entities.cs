@@ -284,6 +284,17 @@ public class Notification
     public DateTime CreatedAt { get; set; } = Clock.UtcNow;
 }
 
+/// <summary>اشتراك متصفح في إشعارات الموبايل (Web Push).</summary>
+public class PushSubscription
+{
+    public int Id { get; set; }
+    public int UserId { get; set; }
+    public string Endpoint { get; set; } = "";
+    public string P256dh { get; set; } = "";
+    public string Auth { get; set; } = "";
+    public DateTime CreatedAt { get; set; } = Clock.UtcNow;
+}
+
 public class Rating
 {
     public int Id { get; set; }

@@ -30,6 +30,28 @@ public class MiscController(AppDbContext db, QueueService queue, StatsService st
         return NoContent();
     }
 
+    // ------------------------------------------------------------ إشعارات الموبايل (Web Push)
+    [HttpGet("push/key"), AllowAnonymous]
+    public object PushKey([Microsoft.AspNetCore.Mvc.FromServices] Microsoft.Extensions.Options.IOptions<ScqOptions> opt) =>
+        new { public_key = opt.Value.VapidPublicKey, enabled = !string.IsNullOrEmpty(opt.Value.VapidPrivateKey) };
+
+    [HttpPost("push/subscribe"), Authorize]
+    public IActionResult PushSubscribe(PushSubscribeIn b)
+    {
+        var s = db.PushSubscriptions.FirstOrDefault(x => x.Endpoint == b.Endpoint) ?? db.PushSubscriptions.Add(new PushSubscription { Endpoint = b.Endpoint }).Entity;
+        s.UserId = Me.Id; s.P256dh = b.Keys.P256dh; s.Auth = b.Keys.Auth;
+        db.SaveChanges();
+        return NoContent();
+    }
+
+    [HttpPost("push/unsubscribe"), Authorize]
+    public IActionResult PushUnsubscribe(PushUnsubscribeIn b)
+    {
+        db.PushSubscriptions.RemoveRange(db.PushSubscriptions.Where(x => x.Endpoint == b.Endpoint && x.UserId == Me.Id));
+        db.SaveChanges();
+        return NoContent();
+    }
+
     [HttpPost("notifications/read-all"), Authorize]
     public IActionResult ReadAll()
     {
