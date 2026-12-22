@@ -416,3 +416,10 @@ export function relayUpload(token, key, file) {
   form.append('file', file, file.name || 'photo.jpg')
   return request(`/relay/${token}/files`, { method: 'POST', form, retry: false })
 }
+export const serviceDetails = (id) => request(`/catalog/services/${id}`)
+export function uploadRequestDoc(requestId, requiredDocumentId, file) {
+  const form = new FormData()
+  form.append('file', file, file.name || 'file')
+  if (requiredDocumentId) form.append('required_document_id', String(requiredDocumentId))
+  return request(`/requests/${requestId}/documents`, { method: 'POST', form, retry: false })
+}
