@@ -20,7 +20,7 @@ public class StudentRegisterIn : PasswordsIn
 {
     [Required] public string Code { get; set; } = "";
     [Required, NationalId] public string NationalId { get; set; } = "";
-    [OptionalEmail] public string? Email { get; set; }
+    [Required(ErrorMessage = "البريد الإلكتروني مطلوب"), OptionalEmail] public string? Email { get; set; }
     public string? FullName { get; set; }
     public int? AcademicYear { get; set; }
     [MaxLength(160)] public string? Division { get; set; }
@@ -37,7 +37,7 @@ public class StaffRegisterIn : PasswordsIn
     [Required, MinLength(5), MaxLength(200)] public string FullName { get; set; } = "";
     [Required, NationalId] public string NationalId { get; set; } = "";
     [Required, MaxLength(30)] public string JobCode { get; set; } = "";
-    [OptionalEmail] public string? Email { get; set; }
+    [Required(ErrorMessage = "البريد الإلكتروني مطلوب"), OptionalEmail] public string? Email { get; set; }
     public int? DepartmentId { get; set; }
     [MaxLength(120)] public string? JobTitle { get; set; }
 }
@@ -46,7 +46,7 @@ public class StaffActivateIn
 {
     [Required, NationalId] public string NationalId { get; set; } = "";
     [Required, Password] public string Password { get; set; } = "";
-    [OptionalEmail] public string? Email { get; set; }
+    [Required(ErrorMessage = "البريد الإلكتروني مطلوب"), OptionalEmail] public string? Email { get; set; }
 }
 
 public class LoginIn : IValidatableObject

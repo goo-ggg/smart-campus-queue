@@ -67,7 +67,7 @@ function PolicySection({ section }) {
 
 export default function UsagePolicyPage() {
   const location = useLocation()
-  const registrationPath = ['/student/account', '/employee/account'].includes(location.state?.from) ? location.state.from : '/student/account'
+  const registrationPath = ['/student/account', '/employee/account', '/employee/register'].includes(location.state?.from) ? location.state.from : '/student/account'
   return (
     <div className="policy-page" dir="rtl">
       <Navbar variant="account" backLabel="العودة" backTo={registrationPath} />

@@ -9,7 +9,7 @@ const studentFields = [
   { name: 'الاسم رباعي (كما في البطاقة أو الكارنيه)', placeholder: 'مثال: أحمد محمد علي إبراهيم', icon: 'bi-person', wide: true, required: true },
   { name: 'الكود الجامعي', placeholder: 'مثال: 2024001', icon: 'bi-upc-scan', required: true },
   { name: 'الرقم القومي (14 رقم)', placeholder: 'أدخل الـ 14 رقم', icon: 'bi-card-heading', required: true },
-  { name: 'البريد الإلكتروني', placeholder: 'student@mans.edu.eg', icon: 'bi-envelope', type: 'email', required: true },
+  { name: 'البريد الإلكتروني', placeholder: 'example@gmail.com', icon: 'bi-envelope', type: 'email', required: true },
   { name: 'القسم الأكاديمي', placeholder: 'تكنولوجيا التعليم والحاسب الآلي', icon: 'bi-building', select: ['تكنولوجيا التعليم والحاسب الآلي', 'الإعلام التربوي', 'التربية الفنية', 'الاقتصاد المنزلي'], required: true },
   { name: 'الفرقة الدراسية', placeholder: 'الفرقة الأولى (المستجد)', icon: 'bi-calendar3', select: ['الفرقة الأولى (المستجد)', 'الفرقة الثانية', 'الفرقة الثالثة', 'الفرقة الرابعة'], required: true },
   { name: 'كلمة المرور', placeholder: '••••••••', icon: 'bi-lock', type: 'password', password: true, required: true },
@@ -20,7 +20,7 @@ const employeeFields = [
   { name: 'الاسم رباعي (مطابق لمستندات التعيين)', placeholder: 'مثال: أحمد عبد الله محمود إبراهيم', icon: 'bi-person', wide: true, required: true },
   { name: 'الرقم القومي (14 رقم)', placeholder: 'أدخل الـ 14 رقم', icon: 'bi-card-heading', required: true },
   { name: 'الرقم الوظيفي / الكود المؤسسي', placeholder: 'مثال: 58249', icon: 'bi-upc-scan', required: true },
-  { name: 'البريد الإلكتروني الجامعي أو المؤسسي', placeholder: 'staff@mans.edu.eg', icon: 'bi-envelope', type: 'email', required: true },
+  { name: 'البريد الإلكتروني', placeholder: 'example@gmail.com', icon: 'bi-envelope', type: 'email', required: true },
   { name: 'المسمى الوظيفي', placeholder: 'مثال: أخصائي شؤون طلاب، مراجع إداري', icon: 'bi-briefcase', required: true },
   { name: 'الإدارة / الشباك التابع له', placeholder: 'اختر الشباك أو الإدارة المعنية...', icon: 'bi-building', select: ['شؤون الطلاب', 'الخزينة', 'المكتبة', 'رعاية الشباب'], required: true },
   { name: 'كلمة المرور', placeholder: '••••••••', icon: 'bi-lock', type: 'password', password: true, required: true },
@@ -116,7 +116,12 @@ export default function AccountCreationPage({ mode = 'student' }) {
     : studentFields
   const pageTitle = isEmployee ? 'إنشاء حساب موظف' : 'إنشاء حساب طالب'
   const submitText = isEmployee ? 'إنشاء الحساب واعتماد الشباك' : 'إنشاء الحساب وتفعيل التذكرة'
-  const [values, setValues] = useState({})
+  // مسودة الفورم (من غير الباسورد) علشان لما الطالب يفتح سياسة الاستخدام ويرجع يلاقي بياناته
+  const draftKey = `scq.register-draft.${isEmployee ? 'employee' : 'student'}`
+  const [values, setValues] = useState(() => { try { return JSON.parse(sessionStorage.getItem(draftKey) || '{}') } catch { return {} } })
+  useEffect(() => {
+    try { sessionStorage.setItem(draftKey, JSON.stringify(Object.fromEntries(Object.entries(values).filter(([k]) => !k.includes('كلمة المرور'))))) } catch { /* ignore */ }
+  }, [values, draftKey])
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
   const [submitted, setSubmitted] = useState(false)
@@ -163,13 +168,13 @@ export default function AccountCreationPage({ mode = 'student' }) {
     const run = isEmployee
       ? registerStaff({
           name: v['الاسم رباعي (مطابق لمستندات التعيين)'].trim(), nationalId: v['الرقم القومي (14 رقم)'], jobCode: v['الرقم الوظيفي / الكود المؤسسي'].trim(),
-          email: v['البريد الإلكتروني الجامعي أو المؤسسي'].trim(), password: v['كلمة المرور'], confirm: v['تأكيد كلمة المرور'], jobTitle: v['المسمى الوظيفي'].trim(),
+          email: v['البريد الإلكتروني'].trim(), password: v['كلمة المرور'], confirm: v['تأكيد كلمة المرور'], jobTitle: v['المسمى الوظيفي'].trim(),
           departmentId: departments.find((d) => d.name === v['الإدارة / الشباك التابع له'])?.id,
-        }).then((r) => (r.pending ? navigate('/employee/login', { state: { notice: r.detail } }) : navigate('/employee/home', { state: { employee: r } })))
+        }).then((r) => { try { sessionStorage.removeItem(draftKey) } catch { /* ignore */ } return r }).then((r) => (r.pending ? navigate('/employee/login', { state: { notice: r.detail } }) : navigate('/employee/home', { state: { employee: r } })))
       : registerStudent({
           code: v['الكود الجامعي'], nationalId: v['الرقم القومي (14 رقم)'], email: v['البريد الإلكتروني'].trim(), password: v['كلمة المرور'], confirm: v['تأكيد كلمة المرور'],
           division: v['القسم الأكاديمي'], academicYear: studentFields.find((f) => f.name === 'الفرقة الدراسية').select.indexOf(v['الفرقة الدراسية']) + 1,
-        }).then((profile) => navigate('/student/home', { state: { student: profile, hasActiveTicket: false } }))
+        }).then((profile) => { try { sessionStorage.removeItem(draftKey) } catch { /* ignore */ } return profile }).then((profile) => navigate('/student/home', { state: { student: profile, hasActiveTicket: false } }))
     run.catch((e) => setServerError(e.message || 'تعذّر إنشاء الحساب')).finally(() => setBusy(false))
   }
 
@@ -206,7 +211,7 @@ export default function AccountCreationPage({ mode = 'student' }) {
                   if (event.target.checked) setErrors((current) => ({ ...current, policy: '' }))
                   else if (submitted) setErrors((current) => ({ ...current, policy: 'يجب الموافقة على سياسة الاستخدام لإكمال التسجيل.' }))
                 }} aria-label="أقر بصحة البيانات وأوافق على السياسة" aria-invalid={Boolean(errors.policy)} />
-                <span>أقر بصحة البيانات المسجلة وأوافق على <Link to="/policies" target="_blank" rel="noopener noreferrer" state={{ from: isEmployee ? '/employee/register' : '/student/account' }}>سياسة الاستخدام واللوائح الإدارية</Link> لمنظومة الحرم الذكي بجامعة المنصورة.</span>
+                <span>أقر بصحة البيانات المسجلة وأوافق على <Link to="/policies" state={{ from: isEmployee ? '/employee/register' : '/student/account' }}>سياسة الاستخدام واللوائح الإدارية</Link> لمنظومة الحرم الذكي بجامعة المنصورة.</span>
               </div>
               {errors.policy && <small className="registration-policy__error" role="alert">{errors.policy}</small>}
               {serverError && <small className="registration-policy__error" role="alert">{serverError}</small>}

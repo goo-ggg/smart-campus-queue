@@ -9,7 +9,7 @@ public class AuthTests
 
     static Task<Res> Reg(Env e, object? extra = null)
     {
-        var b = new Dictionary<string, object?> { ["code"] = "101", ["national_id"] = NID1, ["password"] = Env.PW, ["accept_terms"] = true };
+        var b = new Dictionary<string, object?> { ["code"] = "101", ["national_id"] = NID1, ["password"] = Env.PW, ["accept_terms"] = true, ["email"] = "s101@test.eg" };
         if (extra != null) foreach (var p in extra.GetType().GetProperties()) b[p.Name] = p.GetValue(extra);
         return e.Post("/auth/student/register", b);
     }
@@ -33,9 +33,10 @@ public class AuthTests
     {
         using var e = new Env();
         Assert.Equal(400, (await Reg(e, new { national_id = "30604241699999" })).Status);
-        Assert.Equal(400, (await e.Post("/auth/student/register", new { code = "999", national_id = NID1, password = Env.PW, accept_terms = true })).Status);
+        Assert.Equal(400, (await e.Post("/auth/student/register", new { code = "999", national_id = NID1, password = Env.PW, accept_terms = true, email = "x@test.eg" })).Status);
         Assert.Equal(422, (await Reg(e, new { password = "123" })).Status);
         Assert.Equal(422, (await Reg(e, new { email = "bad" })).Status);
+        Assert.Equal(422, (await Reg(e, new { email = (string?)null })).Status);   // الإيميل إجباري
         Assert.Equal(201, (await Reg(e)).Status);
         Assert.Equal(409, (await Reg(e)).Status);
     }
@@ -45,9 +46,9 @@ public class AuthTests
     {
         using var e = new Env();
         e.Db(db => { db.Staff.Add(new Staff { FullName = "جديد", NidHash = e.Sec.HashNid("28004089966237"), NidLast4 = "6237", DepartmentId = e.Dept }); db.SaveChanges(); });
-        Assert.Equal(400, (await e.Post("/auth/staff/activate", new { national_id = "29999999999999", password = Env.PW })).Status);
-        Assert.Equal(201, (await e.Post("/auth/staff/activate", new { national_id = "28004089966237", password = Env.PW })).Status);
-        Assert.Equal(409, (await e.Post("/auth/staff/activate", new { national_id = "28004089966237", password = Env.PW })).Status);
+        Assert.Equal(400, (await e.Post("/auth/staff/activate", new { national_id = "29999999999999", password = Env.PW, email = "st1@test.eg" })).Status);
+        Assert.Equal(201, (await e.Post("/auth/staff/activate", new { national_id = "28004089966237", password = Env.PW, email = "st2@test.eg" })).Status);
+        Assert.Equal(409, (await e.Post("/auth/staff/activate", new { national_id = "28004089966237", password = Env.PW, email = "st2@test.eg" })).Status);
         var me = await e.Get("/auth/me", (await Login(e, "28004089966237")).S("access_token"));
         Assert.Equal("staff", me.S("role"));
         Assert.Equal("شؤون الطلاب", me.S("department"));
