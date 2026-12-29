@@ -265,11 +265,11 @@ def svg_phases():
 
 
 def bar_mae():
-    return """<svg viewBox="0 0 600 170" class="dg">
+    return """<svg viewBox="0 0 600 170" class="dg" direction="ltr" style="direction:ltr">
 <text x="300" y="20" class="svh">متوسط الخطأ المطلق (دقيقة) — كلما قل كان أفضل</text>
-<rect x="160" y="40" width="377" height="30" rx="6" fill="#D8CCFF"/><text x="150" y="61" class="sv1" text-anchor="end">النسخة الأولى (مرفوضة)</text><text x="547" y="61" class="sv1" text-anchor="start">3.52</text>
-<rect x="160" y="82" width="336" height="30" rx="6" fill="#9B86F0"/><text x="150" y="103" class="sv1" text-anchor="end">القاعدة البسيطة</text><text x="506" y="103" class="sv1" text-anchor="start">3.14</text>
-<rect x="160" y="124" width="321" height="30" rx="6" fill="#5B2EE6"/><text x="150" y="145" class="sv1" text-anchor="end">الموديل المعتمد</text><text x="491" y="145" class="sv1" text-anchor="start">3.00</text>
+<rect x="160" y="40" width="377" height="30" rx="6" fill="#D8CCFF"/><text x="150" y="61" class="sv1" style="text-anchor:end">النسخة الأولى (مرفوضة)</text><text x="547" y="61" class="sv1" style="text-anchor:start">3.52</text>
+<rect x="160" y="82" width="336" height="30" rx="6" fill="#9B86F0"/><text x="150" y="103" class="sv1" style="text-anchor:end">القاعدة البسيطة</text><text x="506" y="103" class="sv1" style="text-anchor:start">3.14</text>
+<rect x="160" y="124" width="321" height="30" rx="6" fill="#5B2EE6"/><text x="150" y="145" class="sv1" style="text-anchor:end">الموديل المعتمد</text><text x="491" y="145" class="sv1" style="text-anchor:start">3.00</text>
 </svg>"""
 
 
@@ -466,7 +466,7 @@ def ch2():
 <p class="lead">الخادم مكتوب بلغة C#، والذكاء الاصطناعي بلغة Python، والبيانات محفوظة في PostgreSQL ونتعامل معها بلغة SQL. أما الواجهات فمكتوبة بلغة JavaScript ومكتبة React، وشرحها في الفصل الثالث.</p>
 {h2("لغة البرمجة C#")}
 <div class="tech"><div class="tech-logo fa">C#</div><div>
-<p>لغة من Microsoft تعمل على منصة .NET 8 المجانية، على ويندوز ولينكس. نوع كل متغير فيها محدد، فتظهر أخطاء كثيرة وقت الترجمة قبل تشغيل البرنامج.</p>
+<p>لغة من Microsoft تعمل على منصة <span dir="ltr">.NET 8</span> المجانية، على ويندوز ولينكس. نوع كل متغير فيها محدد، فتظهر أخطاء كثيرة وقت الترجمة قبل تشغيل البرنامج.</p>
 <p><b>فائدتها في المشروع:</b> كتبنا بها الحجز والطابور والصلاحيات والطلبات والتقارير، واستخدمنا
 <b>LINQ</b> لجلب البيانات بكود C# بدل كتابة جمل SQL.</p></div></div>
 
