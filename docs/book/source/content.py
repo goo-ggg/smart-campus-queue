@@ -9,47 +9,40 @@ TITLE_EN = "AI-Powered Smart Queue & Student Services Management System"
 YEAR = "2025 – 2026"
 
 ABSTRACT_AR = """
-<p>يعاني الطلاب في كليات الجامعات المصرية من طوابير طويلة أمام شبابيك شؤون الطلاب والخزينة ورعاية الشباب، خاصة في
-مواسم بداية العام والتسجيل وظهور النتائج؛ فيضيع وقت الطالب في الانتظار، ويتكدس المكتب، ويعمل الموظف تحت ضغط دون
-أي بيانات تساعد الإدارة على التخطيط.</p>
-<p>يقدّم هذا المشروع <b>«منظومة الطابور الذكي لخدمات شؤون الطلاب» (Smart Campus Queue)</b>: منصة متكاملة تتيح للطالب
-اختيار الخدمة، والاطلاع على المستندات والشروط المطلوبة ورفعها مسبقًا، وحجز دوره فورًا أو بموعد مسبق، ومتابعة مكانه في
-الطابور لحظيًا من هاتفه، مع تنبيه عند اقتراب دوره. ويحصل الموظف على لوحة تحكم لإدارة شباكه واستدعاء الطلاب ومراجعة
-المستندات قبل وصولهم، وتحصل الإدارة على مؤشرات أداء وتقارير يومية.</p>
-<p>تم تنفيذ الخادم (Backend) بلغة C# وإطار ASP.NET Core 8 وقاعدة بيانات PostgreSQL، ومكونات الذكاء الاصطناعي بلغة Python كخدمة مستقلة، ويضم نحو 100 نقطة اتصال (API)
-و20 جدولًا، مع ستة مكونات للذكاء الاصطناعي تعمل محليًا ومجانًا: توقع وقت الانتظار، وتوقع الازدحام، ومساعد ذكي يجيب
-بالعربية، وفحص جودة المستندات المرفوعة، وقراءة المستندات آليًا (OCR) والتحقق من أن بطاقة الرقم القومي تخص الطالب، وتحليل
-مشاعر تقييمات الطلاب. وتم التحقق من النظام بـ 74 اختبارًا تلقائيًا (56 للخادم و18 للذكاء الاصطناعي)،
-منها 20 اختبارًا يطابق كل شاشة من شاشات التصميم، وبتجربة فعلية على كشوف 1242 طالبًا من الكلية.</p>
+<p>يقف الطلاب في كليتنا وقتًا طويلًا أمام شبابيك شؤون الطلاب والخزينة ورعاية الشباب، خاصة في بداية العام وبعد النتائج.
+وكثير منهم يرجع مرة ثانية لأن ورقة ناقصة. والموظف يعمل تحت ضغط، والإدارة ليس عندها أرقام توضح أوقات الزحام.</p>
+<p>مشروعنا <b>«منظومة الطابور الذكي لخدمات شؤون الطلاب» (Smart Campus Queue)</b> موقع يختار منه الطالب الخدمة، ويعرف
+مستنداتها ويرفعها، ويحجز دوره في الحال أو بموعد، ويتابع مكانه في الطابور من الموبايل. وللموظف صفحة ينادي منها الطلاب
+ويراجع مستنداتهم قبل وصولهم، وللإدارة تقارير يومية.</p>
+<p>كتبنا الخادم بلغة C# وإطار ASP.NET Core 8 مع قاعدة بيانات PostgreSQL فيها 22 جدولًا، والواجهات بمكتبة React،
+والذكاء الاصطناعي بلغة Python في خدمة منفصلة. ويستخدم المشروع الذكاء الاصطناعي في توقع الانتظار والزحام، والرد على أسئلة
+الطلاب، وفحص المستندات وقراءتها، وتحليل التقييمات. واختبرنا النظام بـ 78 اختبارًا تلقائيًا، وجربنا استيراد كشوف 1242 طالبًا
+من الكلية.</p>
 """
 
 ABSTRACT_EN = """
-<p>Students in Egyptian faculties lose hours in physical queues at student-affairs, treasury and student-welfare
-counters, especially at the start of the year and after results are published. <b>Smart Campus Queue</b> is an integrated
-platform that lets a student pick a service, review and pre-upload the required documents, book a ticket instantly or
-for a scheduled slot, and track the queue live from a phone with a “your turn is near” alert. Staff get a counter
-dashboard with proactive document review, and management gets daily KPIs and reports.</p>
-<p>The backend is built with C#, ASP.NET Core 8 and PostgreSQL (about 100 API endpoints, 20 tables), with a separate Python AI service, and includes six free,
-locally-run AI components: wait-time prediction, crowd forecasting, an Arabic student assistant, document-quality
-checking, Arabic document OCR that verifies the uploaded national-ID card belongs to the student, and sentiment analysis
-of ratings. The system is verified by 74 automated tests (56 backend, 18 AI) — 20 of them map one-to-one
-to the UI screens — and by a real import of 1,242 student records.</p>
+<p>Students in our faculty spend a long time queuing at the student-affairs, treasury and student-welfare counters,
+especially at the start of the year and after results. Many of them come back a second time because a document was missing.</p>
+<p><b>Smart Campus Queue</b> is a website where a student picks a service, checks and uploads the required documents, books a
+ticket now or for a later slot, and follows the queue from a phone. Staff call students and review their documents from a
+counter page, and management gets daily reports.</p>
+<p>The backend uses C#, ASP.NET Core 8 and PostgreSQL (22 tables), the frontend uses React, and a separate Python service
+handles the AI parts: wait-time and crowd prediction, a question-answering assistant, document checking and OCR, and
+analysis of ratings. We tested the system with 78 automated tests and an import of 1,242 student records.</p>
 """
 
 DEDICATION = """
-<p>إلى النور الذي أضاء دربنا، والقلوب التي احتضنت أحلامنا قبل أن تتحقق…</p>
-<p>إلى والدينا الأعزاء، نبع العطاء الذي لا ينضب، ومن كانت دعواتهم زادنا في كل خطوة، وابتسامتهم أعظم مكافأة لنا.</p>
-<p>إلى أساتذتنا الكرام، الذين غرسوا فينا حب المعرفة، وعلّمونا أن العلم يُثمر حين يخدم الناس.</p>
-<p>إلى صديقات الرحلة، اللواتي تقاسمنا معهن التعب والضحكات والسهر، فكانت الطريق بهن أجمل وأخف.</p>
-<p>وإلى كل طالب انتظر يومًا أمام شباك لا يعرف متى يأتي دوره؛ صنعنا هذا العمل ليكون انتظارك أقصر ويومك أيسر.</p>
-<p>نهدي ثمرة جهدنا هذه، راجين أن تكون بداية لعطاء أكبر.</p>
+<p>إلى آبائنا وأمهاتنا، الذين تعبوا معنا سنين الدراسة كلها، ودعواتهم كانت معنا في كل امتحان.</p>
+<p>إلى إخوتنا الذين تحملوا انشغالنا في شهور المشروع.</p>
+<p>إلى أساتذتنا الذين علمونا وصبروا على أسئلتنا.</p>
+<p>إلى زميلات الفريق، على السهر والتعب والضحك الذي جمعنا.</p>
+<p>وإلى كل طالب وقف أمام شباك ولا يعرف متى يأتي دوره.</p>
+<p>نهدي لكم هذا المشروع.</p>
 """
 
 THANKS = """
-<p>الحمد لله حمدًا يليق بجلال وجهه وعظيم سلطانه، أن يسّر لنا السبيل، ومنحنا القوة والصبر حتى بلغنا هذه اللحظة.</p>
-<p>يسعدنا أن نتوجه بأسمى عبارات الامتنان والعرفان إلى أساتذتنا المشرفين على هذا المشروع؛ فقد كانوا لنا خير مرشد
-ومعين، أناروا لنا الطريق بعلمهم، وشجعونا على أن نحلم ونجرّب ونتعلم من كل خطوة، فلهم منا كل التقدير والاحترام.</p>
-<p>ونخص بالشكر إدارة كلية التربية النوعية — جامعة المنصورة، وأسرة إدارة شؤون الطلاب، على ما لقيناه منهم من ترحيب
-وتعاون كريم، وعلى البيانات التي أتاحت لنا اختبار المنظومة في بيئة حقيقية.</p>
-<p>كما نشكر كل من مد لنا يد العون، أو شاركنا رأيًا، أو شجّعنا بكلمة؛ فلكل منهم أثر جميل في هذا العمل.</p>
+<p>الحمد لله الذي وفقنا حتى أنهينا هذا المشروع.</p>
+<p>نشكر أساتذتنا المشرفين على وقتهم وملاحظاتهم، فقد راجعوا معنا العمل من أول فكرة حتى آخر نسخة، وتعلمنا منهم الكثير.</p>
+<p>ونشكر إدارة كلية التربية النوعية بجامعة المنصورة، وموظفي شؤون الطلاب، على تعاونهم معنا وعلى الكشوف التي جربنا عليها النظام.</p>
+<p>ونشكر أهلنا وزملاءنا وكل من ساعدنا برأي أو تجربة أو كلمة تشجيع.</p>
 """

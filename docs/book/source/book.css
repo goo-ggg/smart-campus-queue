@@ -3,11 +3,11 @@
   --ink:#1B1530; --mut:#6B6585; --line:#E6E0F7;
 }
 @page{
-  size:A4; margin:24mm 18mm 20mm 18mm;
+  size:A4; margin:23mm 18mm 21mm 18mm;
   @top-right{content:"منظومة الطابور الذكي لخدمات شؤون الطلاب"; font:600 8pt 'Cairo'; color:#8E86AA; vertical-align:bottom; padding-bottom:4mm}
   @top-left{content:"Smart Campus Queue"; font:700 8pt 'Cairo'; color:#5B2EE6; vertical-align:bottom; padding-bottom:4mm}
   @bottom-center{content:counter(page); font:700 9pt 'Cairo'; color:#fff; background:#5B2EE6; border-radius:50%;
-                 width:9mm; height:9mm; margin-bottom:6mm}
+                 width:9mm; height:9mm; margin-bottom:4mm}
 }
 @page full{margin:0; @top-right{content:none} @top-left{content:none} @bottom-center{content:none}}
 @page plain{@top-right{content:none} @top-left{content:none}}
@@ -93,8 +93,8 @@ p{margin:0 0 3.2mm}
 .kw{margin-top:8mm; padding:4mm 6mm; background:var(--pl); border-radius:4mm; font-size:10pt}
 
 /* الفهرس */
-.toc-r{display:flex; align-items:baseline; gap:2mm; padding:1.4mm 0}
-.toc-r.l1{font:800 12.5pt 'Cairo'; color:#fff; background:var(--p); padding:2mm 4mm; border-radius:3mm; margin-top:4mm}
+.toc-r{display:flex; align-items:baseline; gap:2mm; padding:.95mm 0}
+.toc-r.l1{font:800 12.5pt 'Cairo'; color:#fff; background:var(--p); padding:1.5mm 4mm; border-radius:3mm; margin-top:3mm; break-after:avoid}
 .toc-r.l1 .toc-d{border-color:#ffffff66}
 .toc-r.l2{padding-right:6mm; font-size:10.5pt}
 .toc-r.l3{font-size:9.5pt; padding:.8mm 0}
@@ -219,12 +219,6 @@ figcaption{font:600 9pt 'Cairo'; color:var(--mut); margin-top:2.5mm}
 .refs li{margin-bottom:1.5mm; word-break:break-all}
 .ep{font:500 8pt 'JetBrains Mono'; background:var(--pl); color:var(--p); padding:0 2mm; border-radius:1.5mm; white-space:nowrap}
 
-/* مكان جزء الواجهات */
-.placeholder{margin-top:20mm; border:.8mm dashed var(--pm); border-radius:6mm; padding:20mm 12mm; text-align:center; background:#FCFBFF}
-.ph-i{font-size:30pt; color:var(--p)}
-.ph-t{font:800 15pt 'Cairo'; color:var(--pd); margin:3mm 0}
-.placeholder p{text-align:center; color:var(--mut)}
-
 /* الغلاف الخلفي */
 .backcover{background:radial-gradient(120% 80% at 0% 100%,#7B4DFF 0%,#4A1FD0 40%,#2A0E7A 100%); color:#fff}
 .bc-in{position:absolute; top:50%; left:0; right:0; transform:translateY(-50%); text-align:center}
@@ -242,3 +236,15 @@ table.cmp{break-inside:avoid}
 .listing pre{orphans:6; widows:6}
 .lst-h,.lst-x{break-inside:avoid}
 .lst-h{break-after:avoid}
+/* شاشات الواجهات: شاشتان في الصفحة */
+.screen{break-inside:avoid}
+.screen h3{margin:3mm 0 1mm}
+.screen p{margin-bottom:1mm; line-height:1.75}
+.screen figure{margin:1.5mm 0 3mm}
+.screen .shot{padding:1.5mm}
+.phone{display:grid; grid-template-columns:1fr auto; gap:8mm; align-items:center}
+h1,h2,h3,.ch-sub{text-align:right}
+.brk{break-before:page}
+.diagram.mid .dg{width:80%}
+.diagram.sm .dg{width:68%}
+.diagram.sm,.diagram.mid{margin:3mm 0 4mm}
