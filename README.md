@@ -7,6 +7,43 @@ Graduation project, Faculty of Specific Education, Mansoura University.
 
 Students book a turn online, follow the queue live and upload their documents before they arrive. Staff call, serve and transfer tickets from their counter, and managers get reports and control over departments, counters and working hours.
 
+## Screenshots
+
+The interface is in Arabic. All names and data shown are made up.
+
+### Student
+
+<table>
+<tr><td align="center" width="50%"><img src="docs/screenshots/landing.jpg" alt="Landing page"><br><sub>Landing page</sub></td><td align="center" width="50%"><img src="docs/screenshots/login.jpg" alt="Sign in"><br><sub>Sign in</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/screenshots/register.jpg" alt="Create an account"><br><sub>Create an account</sub></td><td align="center" width="50%"><img src="docs/screenshots/home.jpg" alt="Home: live ticket and queue position"><br><sub>Home: live ticket and queue position</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/screenshots/services.jpg" alt="Choose a department"><br><sub>Choose a department</sub></td><td align="center" width="50%"><img src="docs/screenshots/subservices.jpg" alt="Choose a service"><br><sub>Choose a service</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/screenshots/documents.jpg" alt="Upload documents, or send them from a phone by QR"><br><sub>Upload documents, or send them from a phone by QR</sub></td><td align="center" width="50%"><img src="docs/screenshots/booking.jpg" alt="Pick an appointment, or book instantly"><br><sub>Pick an appointment, or book instantly</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/screenshots/ticket.jpg" alt="Ticket with QR code"><br><sub>Ticket with QR code</sub></td><td align="center" width="50%"><img src="docs/screenshots/requests.jpg" alt="Track requests and download the certificate"><br><sub>Track requests and download the certificate</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/screenshots/profile.jpg" alt="Profile"><br><sub>Profile</sub></td><td align="center" width="50%"><img src="docs/screenshots/certificate.jpg" alt="Service certificate (PDF) with a verification QR"><br><sub>Service certificate (PDF) with a verification QR</sub></td></tr>
+</table>
+
+### Staff
+
+<table>
+<tr><td align="center" width="50%"><img src="docs/screenshots/staff-home.jpg" alt="Home"><br><sub>Home</sub></td><td align="center" width="50%"><img src="docs/screenshots/queue.jpg" alt="Queue management"><br><sub>Queue management</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/screenshots/staff-requests.jpg" alt="Document review"><br><sub>Document review</sub></td><td align="center" width="50%"><img src="docs/screenshots/performance.jpg" alt="Counter performance"><br><sub>Counter performance</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/screenshots/daily.jpg" alt="Daily statistics"><br><sub>Daily statistics</sub></td><td align="center" width="50%"><img src="docs/screenshots/display.jpg" alt="Public display screen"><br><sub>Public display screen</sub></td></tr>
+</table>
+
+### Admin
+
+<table>
+<tr><td align="center" width="50%"><img src="docs/screenshots/admin-overview.jpg" alt="Overview and Excel export"><br><sub>Overview and Excel export</sub></td><td align="center" width="50%"><img src="docs/screenshots/admin-staff.jpg" alt="Staff approvals"><br><sub>Staff approvals</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/screenshots/admin-hours.jpg" alt="Working hours and holidays"><br><sub>Working hours and holidays</sub></td><td align="center" width="50%"><img src="docs/screenshots/admin-counters.jpg" alt="Counters"><br><sub>Counters</sub></td></tr>
+</table>
+
+### Mobile
+
+<table>
+<tr><td align="center" width="33%"><img src="docs/screenshots/mobile-home.jpg" alt="Student home"><br><sub>Student home</sub></td><td align="center" width="33%"><img src="docs/screenshots/mobile-ticket.jpg" alt="Ticket"><br><sub>Ticket</sub></td><td align="center" width="33%"><img src="docs/screenshots/mobile-upload.jpg" alt="Document upload by QR"><br><sub>Document upload by QR</sub></td></tr>
+<tr><td align="center" width="33%"><img src="docs/screenshots/mobile-verify.jpg" alt="Certificate verification"><br><sub>Certificate verification</sub></td><td align="center" width="33%"><img src="docs/screenshots/mobile-queue.jpg" alt="Staff queue"><br><sub>Staff queue</sub></td><td align="center" width="33%"><img src="docs/screenshots/mobile-scan.jpg" alt="Scanned ticket"><br><sub>Scanned ticket</sub></td></tr>
+</table>
+
 ## Project structure
 
 ```
