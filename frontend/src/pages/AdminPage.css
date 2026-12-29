@@ -36,3 +36,7 @@
 .admin-tag{padding:2px 9px;border-radius:99px;background:#f3f4f6;color:#374151;font-size:12px;font-style:normal}.admin-tag.is-urgent{background:#fef2f2;color:#b91c1c}.admin-tag.is-medium{background:#fffbeb;color:#b45309}
 @media(max-width:900px){.admin-stats{grid-template-columns:repeat(3,1fr)}.admin-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.admin-tabs{grid-template-columns:1fr 1fr}.admin-stats{grid-template-columns:1fr 1fr}}
+.admin-dept h3{margin:10px 0 2px;color:#5630c5;font-size:14.5px;font-weight:800}
+.admin-checks{display:grid;gap:4px;margin:0;padding:0;border:0}.admin-checks legend{margin-bottom:6px;font-size:13.5px;font-weight:700}
+.admin-form .admin-checks label{min-height:40px;display:flex;align-items:center;gap:10px;font-weight:500}
+.admin-page .admin-checks input{width:20px;min-height:20px;height:20px;flex-shrink:0;accent-color:#4b05d5}

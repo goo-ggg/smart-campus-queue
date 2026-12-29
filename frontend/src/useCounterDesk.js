@@ -71,6 +71,7 @@ export default function useCounterDesk() {
       await finishTicket(current.id)
       setFinished(current)
     }, 'تم إنهاء المعاملة وإخلاء الشباك'),
+    serve: (id, token, number) => act(() => serveTicket(id, token), `تم تأكيد حضور التذكرة ${number}`),
     togglePause: () => act(() => (paused ? resumeCounter(counter.id) : pauseCounter(counter.id)), paused ? 'تم استئناف الشباك' : 'تم إيقاف الشباك مؤقتًا'),
     absent: (item) => act(() => absentTicket(item.id), `تم تسجيل غياب التذكرة ${item.number}`),
     recall: (item) => act(() => recallTicket(item.id), `تمت إعادة نداء التذكرة ${item.number}`),

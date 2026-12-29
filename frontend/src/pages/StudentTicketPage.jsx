@@ -8,6 +8,21 @@ import { currentTicket } from '../api.js'
 import PushButton from '../components/PushButton.jsx'
 import './StudentTicketPage.css'
 
+// ملف تقويم قياسي يفتح في تقويم آيفون وأندرويد والكمبيوتر، مع تنبيه قبل الموعد بساعة
+function addToCalendar(ticket, title) {
+  const stamp = (d) => d.toISOString().replace(/[-:]|\.\d+/g, '')
+  const text = (s) => String(s).replace(/([\\;,])/g, '\\$1')
+  const start = new Date(ticket.scheduledFor)
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Smart Campus Queue//AR', 'BEGIN:VEVENT', `UID:${ticket.reference || ticket.id}@smart-campus-queue`,
+    `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(new Date(start.getTime() + 30 * 60000))}`,
+    `SUMMARY:${text(title)}`, `DESCRIPTION:${text(`تذكرة ${ticket.number} • ${ticket.windowLabel}`)}`, `LOCATION:${text('كلية التربية النوعية، جامعة المنصورة')}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT1H', `DESCRIPTION:${text(title)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR']
+  const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url; a.download = `ticket-${ticket.number}.ics`; a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 10000)
+}
+
 export default function StudentTicketPage() {
   const { serviceId, transactionId } = useParams()
   const location = useLocation()
@@ -93,7 +108,7 @@ export default function StudentTicketPage() {
               <div><small>الجهة الإدارية</small><strong>{selectedWindow?.department || service?.name || 'كلية التربية النوعية'}</strong></div>
               <div><small>الشباك المخصص</small><strong>{ticket.windowLabel || `${selectedWindow?.name || 'أي شباك متاح'}${ticket.staffName ? ` (${ticket.staffName})` : ''}`}</strong></div>
               <div><small>تاريخ الحجز والوقت</small><strong>{ticketDate}{!instant && date && slot?.label ? `، ${slot.label}` : ''}</strong></div>
-              <div><small>ترتيبك في الدور</small><strong className="ticket-details__queue">{ticket.peopleAhead == null ? '—' : ticket.peopleAhead === 0 ? (ticket.status === 'waiting' ? 'أنت التالي' : 'دورك الآن') : `${ticket.peopleAhead} قبلك فقط`}</strong></div>
+              <div><small>ترتيبك في الدور</small><strong className="ticket-details__queue">{ticket.peopleAhead == null ? '—' : ticket.scheduledFor && ticket.status === 'waiting' ? 'حسب موعدك' : ticket.peopleAhead === 0 ? (ticket.status === 'waiting' ? 'أنت التالي' : 'دورك الآن') : `${ticket.peopleAhead} قبلك فقط`}</strong></div>
               <div><small>الرقم القومي / الجامعي</small><strong>{ticket.studentId || student.code || student.studentId || '—'}</strong></div>
             </div>
             <div className="ticket-qr-panel">
@@ -108,6 +123,7 @@ export default function StudentTicketPage() {
       <div className="ticket-actions">
         <button type="button" className="ticket-action ticket-action--primary" onClick={() => { window.localStorage.setItem('scq.student.active-ticket', JSON.stringify(activeTicketRecord)); navigate('/student/home', { state: { student, activeTicket: activeTicketRecord, hasActiveTicket: true } }) }}><i className="bi bi-house" /> الانتهاء والعودة للرئيسية</button>
         <PushButton className="ticket-action ticket-action--soft" />
+        {ticket.scheduledFor && <button type="button" className="ticket-action ticket-action--soft" onClick={() => addToCalendar(ticket, transactionName)}><i className="bi bi-calendar-plus" /> أضف الموعد للتقويم</button>}
         <button type="button" className="ticket-action ticket-action--back" onClick={backToBooking}><i className="bi bi-arrow-right" /> الرجوع لتعديل الموعد</button>
       </div>
     </main>

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../components/layout/Navbar.jsx'
-import { adminAddHoliday, adminApproveStaff, adminDeleteHoliday, adminDepartments, adminExport, adminFeedback, adminHolidays, adminHours, adminOverview, adminPendingStaff, adminSetFeedback, adminSetHours, adminSetSupport, adminStaffStats, adminSupport, isLoggedIn } from '../api.js'
+import { adminAddHoliday, adminApproveStaff, adminCounters, adminSaveCounter, adminServices, adminDeleteHoliday, adminDepartments, adminExport, adminFeedback, adminHolidays, adminHours, adminOverview, adminPendingStaff, adminSetFeedback, adminSetHours, adminSetSupport, adminStaffStats, adminSupport, isLoggedIn } from '../api.js'
 import './AdminPage.css'
 
-const TABS = [['overview', 'نظرة عامة', 'bi-bar-chart'], ['staff', 'طلبات الموظفين', 'bi-person-check'], ['hours', 'المواعيد والإجازات', 'bi-clock'], ['inbox', 'الشكاوى والدعم', 'bi-chat-left-text']]
+const TABS = [['overview', 'نظرة عامة', 'bi-bar-chart'], ['staff', 'طلبات الموظفين', 'bi-person-check'], ['hours', 'المواعيد والإجازات', 'bi-clock'], ['counters', 'الشبابيك', 'bi-shop-window'], ['inbox', 'الشكاوى والدعم', 'bi-chat-left-text']]
 // ترقيم الخادم: 0 = الاثنين ... 6 = الأحد
 const DAYS = [[5, 'السبت'], [6, 'الأحد'], [0, 'الاثنين'], [1, 'الثلاثاء'], [2, 'الأربعاء'], [3, 'الخميس'], [4, 'الجمعة']]
 const WORK_DAYS = [6, 0, 1, 2, 3]
@@ -138,6 +138,37 @@ function Holidays() {
   </section>
 }
 
+const loadCounters = () => Promise.all([adminCounters(), adminDepartments(), adminServices()])
+function Counters() {
+  const [data, reload, state] = useLoad(loadCounters)
+  const [run, busy, msg] = useAction(reload)
+  const [form, setForm] = useState(null)
+  const [counters, depts, services] = data || []
+  const inDept = (services || []).filter((s) => s.department_id === form?.department_id)
+  const open = (c) => setForm(c ? { id: c.id, name: c.name, department_id: c.department_id, service_ids: c.service_ids }
+    : { name: '', department_id: depts[0]?.id, service_ids: services.filter((s) => s.department_id === depts[0]?.id).map((s) => s.id) })
+  const setDept = (id) => setForm((f) => ({ ...f, department_id: id, service_ids: services.filter((s) => s.department_id === id).map((s) => s.id) }))
+  const toggle = (id) => setForm((f) => ({ ...f, service_ids: f.service_ids.includes(id) ? f.service_ids.filter((x) => x !== id) : [...f.service_ids, id] }))
+  const save = (e) => {
+    e.preventDefault()
+    const { id, ...body } = form
+    run(async () => { await adminSaveCounter(id, { ...body, name: body.name.trim() }); setForm(null) }, id ? 'تم حفظ الشباك.' : 'تمت إضافة الشباك.')
+  }
+  return <section className="admin-card">
+    <div className="admin-row"><h2>شبابيك الأقسام</h2>{data && !form && <button type="button" className="admin-btn" onClick={() => open()}><i className="bi bi-plus-lg" /> شباك جديد</button>}</div>
+    {msg}{state}
+    {form && <form className="admin-form" onSubmit={save}>
+      <label>اسم الشباك<input required maxLength={60} placeholder="مثال: شباك 3" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+      <label>القسم<select value={form.department_id} disabled={Boolean(form.id)} onChange={(e) => setDept(Number(e.target.value))}>{depts.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
+      <fieldset className="admin-checks"><legend>الخدمات اللي الشباك بيقدمها</legend>{inDept.map((s) => <label key={s.id}><input type="checkbox" checked={form.service_ids.includes(s.id)} onChange={() => toggle(s.id)} /><span>{s.name}</span></label>)}</fieldset>
+      <div className="admin-actions"><button type="submit" className="admin-btn" disabled={busy || !form.name.trim() || !form.service_ids.length}>حفظ الشباك</button><button type="button" className="admin-btn is-soft" onClick={() => setForm(null)}>إلغاء</button></div>
+    </form>}
+    {!form && depts?.map((d) => <div className="admin-dept" key={d.id}><h3>{d.name}</h3>
+      {counters.filter((c) => c.department_id === d.id).map((c) => <div className="admin-line" key={c.id}><span>{c.name}<small>{c.is_open ? `${c.is_paused ? 'متوقف مؤقتًا' : 'مفتوح'}${c.operator_name ? ` • ${c.operator_name}` : ''}` : 'مغلق'} • {c.service_ids.length} خدمة • {c.waiting} في الانتظار</small></span><button type="button" className="admin-btn is-soft" onClick={() => open(c)}>تعديل</button></div>)}
+    </div>)}
+  </section>
+}
+
 const FB = { new: 'جديدة', reviewed: 'تمت المراجعة', closed: 'مغلقة' }
 const SP = { open: 'مفتوح', in_progress: 'جارٍ العمل', resolved: 'تم الحل' }
 const PR = { normal: 'عادية', medium: 'متوسطة', urgent: 'عاجلة' }
@@ -174,6 +205,7 @@ export default function AdminPage() {
         {tab === 'overview' && <Overview />}
         {tab === 'staff' && <PendingStaff />}
         {tab === 'hours' && <div className="admin-grid"><Hours /><Holidays /></div>}
+        {tab === 'counters' && <Counters />}
         {tab === 'inbox' && <Inbox />}
       </>}
     </main>

@@ -66,3 +66,5 @@
 .employee-request-card h2, .employee-request-card h3, .employee-request-card strong, .employee-request-card small { min-width: 0; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
 .employee-request-card header > *, .employee-request-card header > * > * { min-width: 0; }
 .employee-request-card header > * > :first-child { flex-shrink: 0; }
+.employee-queue-page__scan { background: #ede7ff; color: #4b05d5; }
+@media (max-width: 1000px) { .employee-queue-page__toolbar { flex-wrap: wrap; } .employee-queue-page__toolbar-actions { flex-wrap: wrap; } }

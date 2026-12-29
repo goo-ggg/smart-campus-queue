@@ -194,7 +194,7 @@ export function ticketView(t, live) {
     statusLabel: { called: 'تم نداؤك، توجّه للشباك', serving: 'قيد الخدمة الآن' }[t.status] || 'مؤكد ونشط',
     statusNote: t.scheduled_for ? 'موعد مسبق' : 'معاملة فورية',
     peopleAhead: ahead, queuePosition: String(ahead), queueProgressPercent: live?.progress_percent ?? 0,
-    estimatedWait: called ? 'دورك الآن' : mins == null ? 'يتحدد عند فتح الشباك' : hi > lo ? `${arN(lo)} – ${arN(hi)} دقيقة` : mins < 1 ? 'أقل من دقيقة' : `حوالي ${arN(mins)} دقيقة`,
+    estimatedWait: called ? 'دورك الآن' : t.scheduled_for ? 'في موعدك المحجوز' : mins == null ? 'يتحدد عند فتح الشباك' : hi > lo ? `${arN(lo)} – ${arN(hi)} دقيقة` : mins < 1 ? 'أقل من دقيقة' : `حوالي ${arN(mins)} دقيقة`,
     canPostpone: t.status === 'waiting' && !t.scheduled_for,
     id: t.id, number: t.number, queueNumber: t.number, reference: t.ref, status: t.status, position: t.position,
     windowLabel: t.counter_name || 'أي شباك متاح', qrToken: t.qr_token, arrived: t.arrived, canRate: t.can_rate,
@@ -239,6 +239,7 @@ export const callNext = (id) => request(`/counters/${id}/call-next`, { method: '
 export const callTicket = (cid, tid) => request(`/counters/${cid}/call/${tid}`, { method: 'POST' })
 export const counterQueue = (id, filter = 'all', q = '') => request(`/counters/${id}/queue?filter=${filter}${q ? `&q=${encodeURIComponent(q)}` : ''}`)
 export const serveTicket = (id, qrToken) => request(`/tickets/${id}/serve`, { method: 'POST', body: { qr_token: qrToken } })
+export const ticketByQr = (token) => request(`/tickets/by-qr/${encodeURIComponent(token)}`)
 export const finishTicket = (id) => request(`/tickets/${id}/finish`, { method: 'POST', body: {} })
 export const absentTicket = (id) => request(`/tickets/${id}/absent`, { method: 'POST' })
 export const recallTicket = (id) => request(`/tickets/${id}/recall`, { method: 'POST' })
@@ -378,6 +379,9 @@ export const adminApproveStaff = (id, approve) => request(`/admin/staff/${id}/ap
 export const adminDepartments = () => request('/admin/departments')
 export const adminHours = (id) => request(`/admin/departments/${id}/hours`)
 export const adminSetHours = (id, hours) => request(`/admin/departments/${id}/hours`, { method: 'PUT', body: hours })
+export const adminServices = () => request('/admin/services')
+export const adminCounters = () => request('/admin/counters')
+export const adminSaveCounter = (id, body) => request(`/admin/counters${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body })
 export const adminHolidays = () => request('/admin/holidays')
 export const adminAddHoliday = (day, reason) => request('/admin/holidays', { method: 'POST', body: { day, reason } })
 export const adminDeleteHoliday = (id) => request(`/admin/holidays/${id}`, { method: 'DELETE' })

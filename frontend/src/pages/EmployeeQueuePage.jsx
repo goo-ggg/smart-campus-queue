@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import Navbar from '../components/layout/Navbar.jsx'
 import EmployeeHomeNavigation from '../components/layout/EmployeeHomeNavigation.jsx'
 import TransferFlow from '../components/layout/TransferFlow.jsx'
+import QrScanner from '../components/QrScanner.jsx'
 import useCounterDesk from '../useCounterDesk.js'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import './EmployeeHomePage.css'
@@ -36,6 +37,8 @@ export default function EmployeeQueuePage() {
   const [activeFilter, setActiveFilter] = useState('all')
   const [search, setSearch] = useState('')
   const [openActionMenu, setOpenActionMenu] = useState(null)
+  const [scanning, setScanning] = useState(false)
+  const closeScanner = useCallback(() => setScanning(false), [])
   const [transferTicket, setTransferTicket] = useState(null)
   const [menuOpensUp, setMenuOpensUp] = useState(false)
   const waitingQueue = queue
@@ -105,6 +108,7 @@ export default function EmployeeQueuePage() {
         <div><span className="employee-queue-page__toolbar-icon"><i className="bi bi-display" /></span><div><h1>إدارة الطابور المباشر — {counter?.name || 'شباكك'}</h1><small>{employee.department || 'شؤون الطلاب'} • متابعة حركة الطلاب لحظيًا</small></div></div>
         <div className="employee-queue-page__toolbar-actions">
           <button className="employee-queue-page__call" type="button" onClick={() => callNext()} disabled={isPaused || !waitingQueue.length}><i className="bi bi-megaphone-fill" /> نداء التذكرة التالية{waitingQueue[0] ? ` (${waitingQueue[0].number})` : ''}</button>
+          <button className="employee-queue-page__scan" type="button" onClick={() => setScanning(true)} disabled={!counter}><i className="bi bi-qr-code-scan" /> مسح QR</button>
           <button className="employee-queue-page__pause" type="button" onClick={togglePause} disabled={!counter}><i className={`bi ${isPaused ? 'bi-play-circle' : 'bi-pause-circle'}`} /> {isPaused ? 'استئناف الشباك' : 'إيقاف مؤقت للشباك'}</button>
         </div>
       </section>
@@ -151,6 +155,7 @@ export default function EmployeeQueuePage() {
       </section>
       {notice && <div className={`employee-queue-toast${notice.tone === 'danger' ? ' is-danger' : ''}`} role="status"><i className={`bi ${notice.tone === 'danger' ? 'bi-exclamation-circle-fill' : 'bi-check-circle-fill'}`} />{notice.message}</div>}
     </main>
+    {scanning && <QrScanner desk={desk} onClose={closeScanner} />}
     <TransferFlow ticket={transferTicket} onClose={() => setTransferTicket(null)} onSubmit={(t, target) => desk.transfer(t, target)} />
   </div>
 }
