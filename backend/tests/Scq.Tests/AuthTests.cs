@@ -82,7 +82,7 @@ public class AuthTests
         await Reg(e, new { email = "r@test.eg" });
         Assert.Equal(202, (await e.Post("/auth/password/forgot", new { national_id = NID1 })).Status);
         Assert.Equal(202, (await e.Post("/auth/password/forgot", new { national_id = "30604241699999" })).Status);   // نفس الرد
-        var mail = Assert.Single(e.Mail.Sent);
+        var mail = Assert.Single(e.Mail.Sent, m => m.subject == "استعادة كلمة المرور");
         Assert.Equal("r@test.eg", mail.to);
         var token = mail.body.Split("token=")[1].Trim();
         Assert.Equal(204, (await e.Post("/auth/password/reset", new { token, new_password = "NewPass123" })).Status);

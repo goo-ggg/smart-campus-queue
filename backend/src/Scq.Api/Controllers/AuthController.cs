@@ -10,7 +10,7 @@ namespace Scq.Api.Controllers;
 
 /// <summary>المرحلة 2: التسجيل والدخول والجلسات واستعادة كلمة المرور.</summary>
 [Route("auth")]
-public class AuthController(AppDbContext db, SecurityService sec, Audit audit, Mailer mailer, IOptions<ScqOptions> opt) : ApiController
+public class AuthController(AppDbContext db, SecurityService sec, Audit audit, Mailer mailer, Outbox outbox, Dispatcher dispatcher, IOptions<ScqOptions> opt) : ApiController
 {
     const int MaxAttempts = 5, LockMinutes = 15;
 
@@ -21,6 +21,16 @@ public class AuthController(AppDbContext db, SecurityService sec, Audit audit, M
         if (email == null) return;
         var other = db.Users.FirstOrDefault(x => x.Email == email);
         if (other != null && other.Id != meId) throw new AppError(409, "البريد مستخدم");
+    }
+
+    /// <summary>رسالة تأكيد التسجيل، تُرسل في الخلفية بعد الحفظ حتى لا يتأخر الرد.</summary>
+    void MailRegistered(string? email, string name, bool pending = false)
+    {
+        if (email == null) return;
+        outbox.Emails.Add((email, pending ? "تم استلام طلب التسجيل" : "تم إنشاء حسابك بنجاح", pending
+            ? $"أهلًا {name}،\nوصلنا طلب إنشاء حسابك في Smart Campus Queue، وسيُفعَّل بعد اعتماد الإدارة."
+            : $"أهلًا {name}،\nتم إنشاء حسابك في Smart Campus Queue بنجاح. سجّل الدخول بالرقم القومي وكلمة المرور التي اخترتها:\n{opt.Value.FrontendUrl}"));
+        dispatcher.Flush();
     }
 
     [HttpPost("student/register")]
@@ -40,6 +50,7 @@ public class AuthController(AppDbContext db, SecurityService sec, Audit audit, M
         db.SaveChanges();
         audit.Log(u, "register", "user", u.Id);
         db.SaveChanges();
+        MailRegistered(email, st.FullName);
         return StatusCode(201, Tokens(u));
     }
 
@@ -58,6 +69,7 @@ public class AuthController(AppDbContext db, SecurityService sec, Audit audit, M
         db.SaveChanges();
         audit.Log(u, "activate", "user", u.Id);
         db.SaveChanges();
+        MailRegistered(email, sf.FullName);
         return StatusCode(201, Tokens(u));
     }
 
@@ -87,6 +99,7 @@ public class AuthController(AppDbContext db, SecurityService sec, Audit audit, M
         db.SaveChanges();
         audit.Log(u, pending ? "staff_register_pending" : "activate", "user", u.Id);
         db.SaveChanges();
+        MailRegistered(email, sf.FullName, pending);
         if (pending) return StatusCode(201, new { status = "pending_approval", detail = "تم إرسال طلبك، وسيُفعَّل الحساب بعد اعتماد الإدارة" });
         var t = Tokens(u);
         return StatusCode(201, new { status = "active", access_token = t.AccessToken, refresh_token = t.RefreshToken, token_type = t.TokenType });

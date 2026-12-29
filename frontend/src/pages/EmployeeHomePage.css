@@ -24,7 +24,7 @@
 .employee-metric b i { margin-inline-end: 3px; }
 .employee-metric b.is-good { color: #568820; }
 .employee-metric__icon--progress { order: 1; }
-.employee-metric__ring { width: 40px; height: 40px; display: grid; place-items: center; margin-inline-start: auto; border: 3px solid #6738df; border-right-color: #eeeaff; border-radius: 50%; color: #6032d5; font-size: 12px; font-weight: 900; transform: rotate(-35deg); }
+.employee-metric__ring { width: 40px; height: 40px; display: grid; place-items: center; margin-inline-start: auto; border-radius: 50%; background: radial-gradient(closest-side, #fff calc(100% - 3px), transparent calc(100% - 2.5px)), conic-gradient(#6738df var(--p, 0%), #eeeaff 0); color: #6032d5; font-size: 12px; font-weight: 900; }
 .employee-dashboard-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.36fr); gap: 13px; margin-top: 13px; direction: ltr; }
 .employee-queue-card, .employee-current-card { min-width: 0; padding: 16px; border: 1px solid #eeeaf8; border-radius: 14px; background: #fff; box-shadow: 0 6px 18px #30205c08; direction: rtl; scroll-margin-top: 82px; }
 .employee-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 13px; }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import logo from '../../assets/smart-campus-queue-logo.png'
 import backArrow from '../../assets/auth-back-arrow.svg'
@@ -25,40 +25,14 @@ function Brand({ variant, menuOpen = false, onClick }) {
 
 export default function Navbar({ variant = 'landing', backLabel = 'العودة للرئيسية', backTo = '/', userName = 'الطالب' }) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [isHidden, setIsHidden] = useState(false)
 
-  useEffect(() => {
-    let lastY = window.scrollY
-    let frame = 0
-    const handleScroll = () => {
-      if (frame) return
-      frame = window.requestAnimationFrame(() => {
-        const y = window.scrollY
-        const delta = y - lastY
-        if (menuOpen || y <= 24 || delta < -5) setIsHidden(false)
-        else if (delta > 6 && y > 80) setIsHidden(true)
-        lastY = y
-        frame = 0
-      })
-    }
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', handleScroll)
-      if (frame) window.cancelAnimationFrame(frame)
-    }
-  }, [menuOpen])
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('navbar-is-hidden', isHidden)
-    return () => document.documentElement.classList.remove('navbar-is-hidden')
-  }, [isHidden])
   const isLanding = variant === 'landing'
   const isStudent = variant === 'student'
   const isEmployee = variant === 'employee'
   const firstName = userName.trim().split(/\s+/)[0] || 'الطالب'
 
   return (
-    <header className={`app-navbar${isLanding ? ' app-navbar--landing' : ' app-navbar--account'}${isHidden ? ' app-navbar--hidden' : ''}`}>
+    <header className={`app-navbar${isLanding ? ' app-navbar--landing' : ' app-navbar--account'}`}>
       <div className="app-navbar__inner">
         {isLanding ? (
           <>

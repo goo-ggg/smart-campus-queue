@@ -70,6 +70,9 @@ public class ScreensTests
         Assert.False(string.IsNullOrEmpty(r.S("access_token")));
         var p = await e.Post("/auth/staff/register", Body("28104089966238", email: "new@mans.edu.eg", dept: e.Dept));
         Assert.Equal("pending_approval", p.S("status"));
+        for (var i = 0; i < 50 && e.Mail.Sent.Count < 2; i++) await Task.Delay(50);   // رسالة التسجيل تُرسل في الخلفية
+        Assert.Contains(e.Mail.Sent, m => m.to == "emp@mans.edu.eg" && m.subject == "تم إنشاء حسابك بنجاح");
+        Assert.Contains(e.Mail.Sent, m => m.to == "new@mans.edu.eg" && m.subject == "تم استلام طلب التسجيل");
         var login = new { identifier = "new@mans.edu.eg", password = Env.PW };
         Assert.Equal(403, (await e.Post("/auth/login", login)).Status);   // في انتظار الاعتماد
         var adm = e.Sf("أدمن");
@@ -85,7 +88,7 @@ public class ScreensTests
         using var e = new Env();
         var tok = await e.Post("/auth/student/register", new { code = "101", national_id = "30604241600001", password = Env.PW, email = "r@t.eg", accept_terms = true });
         await e.Post("/auth/password/forgot", new { national_id = "30604241600001" });
-        var token = e.Mail.Sent.Single().body.Split("token=")[1].Trim();
+        var token = e.Mail.Sent.Single(m => m.subject == "استعادة كلمة المرور").body.Split("token=")[1].Trim();
         await e.Post("/auth/password/reset", new { token, new_password = "NewPass99" });
         Assert.Equal(401, (await e.Get("/auth/me", tok.S("access_token"))).Status);
     }
