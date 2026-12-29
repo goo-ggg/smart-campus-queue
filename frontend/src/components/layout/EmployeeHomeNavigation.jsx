@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import './EmployeeHomeNavigation.css'
 
@@ -13,6 +14,8 @@ const items = [
 export default function EmployeeHomeNavigation({ active = 'الرئيسية' }) {
   const location = useLocation()
   const navigate = useNavigate()
+  const nav = useRef(null)
+  useEffect(() => { nav.current?.querySelector('.is-active')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' }) }, [active])
 
   const handleNavigation = (event, label, target) => {
     event.preventDefault()
@@ -44,7 +47,7 @@ export default function EmployeeHomeNavigation({ active = 'الرئيسية' }) 
     window.setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
   }
 
-  return <nav className="employee-home-nav" aria-label="تنقل الموظف">
+  return <nav ref={nav} className="employee-home-nav" aria-label="تنقل الموظف">
     {items.map(([label, target]) => <a key={label} className={active === label ? 'is-active' : ''} href={label === 'إدارة الطابور' ? '/employee/queue' : label === 'أداء الشباك' ? '/employee/performance' : label === 'إحصائية سريعة للأداء اليومي' ? '/employee/daily-performance' : label === 'المساعدة والدعم' ? '/employee/support' : label === 'الطلبات والمستندات' ? '/employee/requests' : `/employee/home#${target}`} onClick={(event) => handleNavigation(event, label, target)} aria-current={active === label ? 'page' : undefined}>{label}</a>)}
   </nav>
 }

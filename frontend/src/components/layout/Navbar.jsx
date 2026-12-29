@@ -29,7 +29,7 @@ export default function Navbar({ variant = 'landing', backLabel = 'العودة 
   const isLanding = variant === 'landing'
   const isStudent = variant === 'student'
   const isEmployee = variant === 'employee'
-  const firstName = userName.trim().split(/\s+/)[0] || 'الطالب'
+  const firstName = userName.trim().match(/^(عبد\s+\S+|أبو\s+\S+|\S+)/)?.[0] || 'الطالب'
 
   return (
     <header className={`app-navbar${isLanding ? ' app-navbar--landing' : ' app-navbar--account'}`}>

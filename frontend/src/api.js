@@ -191,6 +191,8 @@ export function ticketView(t, live) {
   const called = ['called', 'serving'].includes(t.status)
   const mins = t.estimated_minutes == null ? null : Math.round(t.estimated_minutes)
   return {
+    statusLabel: { called: 'تم نداؤك، توجّه للشباك', serving: 'قيد الخدمة الآن' }[t.status] || 'مؤكد ونشط',
+    statusNote: t.scheduled_for ? 'موعد مسبق' : 'معاملة فورية',
     peopleAhead: ahead, queuePosition: String(ahead), queueProgressPercent: live?.progress_percent ?? 0,
     estimatedWait: called ? 'دورك الآن' : mins == null ? 'يتحدد عند فتح الشباك' : hi > lo ? `${arN(lo)} – ${arN(hi)} دقيقة` : mins < 1 ? 'أقل من دقيقة' : `حوالي ${arN(mins)} دقيقة`,
     canPostpone: t.status === 'waiting' && !t.scheduled_for,

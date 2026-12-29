@@ -112,7 +112,7 @@ export default function EmployeeAccountPage() {
             <h1>{employee.name}</h1>
             <p>{value(employee.jobTitle || employee.position || 'موظف إداري أول')} — {value(employee.department || 'شؤون الطلاب والتعليم')}</p>
             <div className="employee-account-hero__meta"><strong><i className="bi bi-person-vcard" /> {value(employee.employeeCode || employee.employeeId)}</strong><span><i className="bi bi-bank" /> كلية التربية النوعية</span></div>
-            <span className="employee-account-hero__assignment"><i /> {value(employee.currentQueue || employee.serviceWindow || 'شباك نشط: شباك رقم 1')} {employee.currentService ? `(${employee.currentService})` : employee.service ? `(${employee.service})` : '(استخراج شهادات قيد وتجديد)'} | القاعة المركزية</span>
+            <span className="employee-account-hero__assignment"><i /> {employee.windowName ? `الشباك الحالي: ${employee.windowName}` : 'لا يوجد شباك مفتوح الآن'}</span>
           </div>
         </div>
       </section>
@@ -128,11 +128,11 @@ export default function EmployeeAccountPage() {
             <div className="employee-account-item"><small>الرقم الوظيفي (Employee ID)</small><div className="employee-account-value employee-account-value--id"><strong dir="ltr">{value(employee.employeeCode || employee.employeeId)}</strong><em>غير قابل للتعديل</em></div></div>
             <div className="employee-account-item"><small><i className="bi bi-lock" /> الجهة التابع لها</small><div className="employee-account-value"><strong>{value(employee.college || 'كلية التربية النوعية • جامعة المنصورة')}</strong></div></div>
             <div className="employee-account-item employee-account-item--wide"><small>الإدارة / وحدة الخدمة</small><div className="employee-account-value"><strong>{value(employee.department || employee.serviceUnit || 'إدارة شؤون الطلاب والتعليم — وحدة الشهادات والتسجيل')}</strong><button type="button">صفة الصلاحيات</button></div></div>
-            <div className="employee-account-item employee-account-item--wide"><small>الشباك المعين وموقع العمل</small><div className="employee-account-value employee-account-value--station"><strong><span>١</span> {value(employee.serviceWindow || employee.currentQueue || 'شباك رقم 1 (استخراج شهادات قيد وتجديد)')}</strong><button type="button">محدد لهذا اليوم</button><small>{value(employee.hall || 'قاعة الخدمات الطلابية المركزية — الدور الأرضي، مبنى أ')}</small></div></div>
+            <div className="employee-account-item employee-account-item--wide"><small>الشباك المعين وموقع العمل</small><div className="employee-account-value employee-account-value--station"><strong>{employee.windowName || 'لا يوجد شباك مفتوح الآن'}</strong><button type="button">محدد لهذا اليوم</button><small>{value(employee.department)}</small></div></div>
             <div className="employee-account-item"><small>البريد الإلكتروني الجامعي</small><div className="employee-account-value"><strong className="employee-account-email" dir="ltr">{value(employee.email)}</strong></div></div>
             <label className="employee-account-item employee-account-item--phone"><span className="employee-account-item__label"><small>هاتف التواصل الداخلي / الطوارئ</small><em>قابل للتعديل</em></span><div className="employee-account-value"><i className="bi bi-pencil" /><input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="أدخل رقم الهاتف" inputMode="tel" dir="ltr" /></div></label>
           </div><div className="employee-account-password">
-            <header><strong><i className="bi bi-lock-fill" /> كلمة المرور والحساب</strong><small>آخر تحديث: {value(employee.passwordUpdatedAt || 'منذ 45 يومًا')}</small></header>
+            <header><strong><i className="bi bi-lock-fill" /> كلمة المرور والحساب</strong></header>
             <div className="employee-account-password__panel"><div className="employee-account-password__details"><span><i className="bi bi-arrow-repeat" /></span><div><strong>••••••••••••</strong><small>تم تأمين الحساب بكلمة مرور قوية</small></div></div><Link to="/employee/forgot-password" state={{ changePassword: true, email: employee.email, returnTo: '/employee/account' }}><i className="bi bi-key" /> تغيير كلمة المرور</Link></div>
           </div></section>
 

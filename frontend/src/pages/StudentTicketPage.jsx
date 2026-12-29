@@ -4,6 +4,7 @@ import 'bootstrap-icons/font/bootstrap-icons.css'
 import Navbar from '../components/layout/Navbar.jsx'
 import BookingSteps from '../components/booking/BookingSteps.jsx'
 import TicketQrCode from '../components/booking/TicketQrCode.jsx'
+import { currentTicket } from '../api.js'
 import PushButton from '../components/PushButton.jsx'
 import './StudentTicketPage.css'
 
@@ -11,19 +12,31 @@ export default function StudentTicketPage() {
   const { serviceId, transactionId } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
-  const student = location.state?.student || { name: window.sessionStorage.getItem('scq.student.name') || 'الطالب' }
+  const [live, setLive] = useState(null)
+  // الأرقام تتحدث كل 10 ثوانٍ، وتظهر أيضًا عند فتح الصفحة مباشرة
+  useEffect(() => {
+    let on = true
+    const load = () => currentTicket().then((r) => { if (on && r) setLive(r) }).catch(() => {})
+    load(); const timer = setInterval(load, 10000)
+    return () => { on = false; clearInterval(timer) }
+  }, [])
+  const student = useMemo(() => {
+    let profile = {}
+    try { profile = JSON.parse(window.localStorage.getItem('scq.student.profile') || '{}') } catch { /* ignore */ }
+    return { ...profile, name: window.sessionStorage.getItem('scq.student.name') || 'الطالب', ...location.state?.student }
+  }, [location.state?.student])
   const service = location.state?.service
   const transaction = location.state?.transaction
   const bookingData = useMemo(() => location.state?.bookingData || { dates: [], windows: [] }, [location.state?.bookingData])
-  const appointment = location.state?.appointment || {}
-  const instant = Boolean(appointment.instant)
+  const appointment = location.state?.appointment || live?.appointment || {}
+  const instant = Boolean(appointment.instant) || Boolean(live && !live.ticket.scheduledFor)
   const date = instant ? null : appointment.date || bookingData.dates?.find((day) => day.slots?.some((slot) => slot.available)) || bookingData.dates?.[0]
   const slot = instant ? null : appointment.slot || date?.slots?.find((item) => item.available)
   const selectedWindow = appointment.window || bookingData.windows?.find((item) => item.id === bookingData.smartRouting?.recommendedWindowId) || bookingData.windows?.[0]
-  const ticket = bookingData.ticket || location.state?.ticket || {}
+  const ticket = useMemo(() => ({ ...(bookingData.ticket || location.state?.ticket), ...live?.ticket }), [bookingData.ticket, location.state?.ticket, live])
   const ticketNumber = ticket.number || ticket.queueNumber || '—'
-  const transactionName = transaction?.title || 'استخراج شهادة قيد / سداد الرسوم الجامعية'
-  const ticketDate = instant ? 'اليوم — حجز فوري' : date ? `${date.weekday} ${date.day} ${date.month}` : 'يحدد عند تأكيد الحجز'
+  const transactionName = transaction?.title || live?.serviceName || '—'
+  const ticketDate = instant ? 'اليوم — حجز فوري' : date ? `${date.weekday} ${date.day} ${date.month}` : ticket.scheduledFor ? new Date(ticket.scheduledFor).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }) : '—'
   const activeTicketRecord = useMemo(() => ({
     serviceId,
     transactionId,
@@ -35,6 +48,7 @@ export default function StudentTicketPage() {
     ticket: { ...ticket, number: ticketNumber, reference: ticket.reference },
   }), [serviceId, transactionId, student, service, transaction, bookingData, date, slot, selectedWindow, ticket, ticketNumber])
   useEffect(() => {
+    if (!ticket.id) return
     window.localStorage.setItem('scq.student.active-ticket', JSON.stringify(activeTicketRecord))
   }, [activeTicketRecord])
   const backToBooking = () => navigate(`/student/booking/${serviceId}/${transactionId}`, {
@@ -76,15 +90,15 @@ export default function StudentTicketPage() {
             <div className="ticket-dash" />
             <div className="ticket-details">
               <div><small>نوع المعاملة</small><strong>{transactionName}</strong></div>
-              <div><small>الجهة الإدارية</small><strong>{selectedWindow?.department || service?.name || 'شؤون الطلاب والامتحانات'}</strong></div>
-              <div><small>الشباك المخصص</small><strong>{ticket.windowLabel || `${selectedWindow?.name || 'شباك ١'}${ticket.staffName ? ` (${ticket.staffName})` : ''}`}</strong></div>
-              <div><small>تاريخ الحجز والوقت</small><strong>{ticketDate}{instant ? '' : `، ${slot?.label || 'يحدد عند تأكيد الحجز'}`}</strong></div>
-              <div><small>ترتيبك في الدور</small><strong className="ticket-details__queue">{ticket.peopleAhead == null ? '—' : ticket.peopleAhead === 0 ? 'أنت التالي' : `${ticket.peopleAhead} قبلك فقط`}</strong></div>
+              <div><small>الجهة الإدارية</small><strong>{selectedWindow?.department || service?.name || 'كلية التربية النوعية'}</strong></div>
+              <div><small>الشباك المخصص</small><strong>{ticket.windowLabel || `${selectedWindow?.name || 'أي شباك متاح'}${ticket.staffName ? ` (${ticket.staffName})` : ''}`}</strong></div>
+              <div><small>تاريخ الحجز والوقت</small><strong>{ticketDate}{!instant && date && slot?.label ? `، ${slot.label}` : ''}</strong></div>
+              <div><small>ترتيبك في الدور</small><strong className="ticket-details__queue">{ticket.peopleAhead == null ? '—' : ticket.peopleAhead === 0 ? (ticket.status === 'waiting' ? 'أنت التالي' : 'دورك الآن') : `${ticket.peopleAhead} قبلك فقط`}</strong></div>
               <div><small>الرقم القومي / الجامعي</small><strong>{ticket.studentId || student.code || student.studentId || '—'}</strong></div>
             </div>
             <div className="ticket-qr-panel">
               <TicketQrCode ticketId={ticket.id} image={ticket.qrCodeImage} value={ticket.reference || ticketNumber} className="ticket-qr" alt="رمز الاستجابة السريعة للتذكرة" />
-              <div><h3><i className="bi bi-qr-code-scan" /> امسح الرمز عند الحضور</h3><p>استخدم رمز التذكرة عند بوابة الدخول أو اعرضه على الموظف لتأكيد الحضور ومتابعة دورك.</p><strong><i className="bi bi-shield-check" /> رقم مرجعي: {ticket.reference || 'SCQ-2026-9941'}</strong></div>
+              <div><h3><i className="bi bi-qr-code-scan" /> امسح الرمز عند الحضور</h3><p>استخدم رمز التذكرة عند بوابة الدخول أو اعرضه على الموظف لتأكيد الحضور ومتابعة دورك.</p><strong><i className="bi bi-shield-check" /> رقم مرجعي: {ticket.reference || '—'}</strong></div>
             </div>
           </div>
           <footer className="ticket-card__footer"><i className="bi bi-check-circle-fill" /> {ticket.arrivalNote || 'يرجى الحضور قبل الموعد بعشر دقائق لإتمام تسجيل الوصول.'}</footer>

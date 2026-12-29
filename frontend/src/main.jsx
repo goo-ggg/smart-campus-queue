@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
 import './motion.css'
+import './polish.css'
 import { startMotion } from './motion.js'
 
 createRoot(document.getElementById('root')).render(

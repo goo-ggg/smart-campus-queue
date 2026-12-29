@@ -1,0 +1,68 @@
+/* ضبط نهائي: النص الطويل ينزل سطر جديد بدل ما يتقص أو يدخل في اللي جنبه */
+.employee-account-value > strong,
+.employee-account-value--station > small,
+.ticket-details strong,
+.ticket-card__header h2,
+.booking-counter__dept,
+.booking-selection-bar__summary strong,
+.subservices-selection-bar__summary strong,
+.performance-metric > b,
+.employee-metric b,
+.employee-queue-item > div strong,
+.employee-queue-item > div small,
+.employee-queue-table__student strong,
+.employee-queue-table__student small,
+.employee-queue-table__service strong,
+.employee-queue-table__service small,
+.student-active-ticket__header h2,
+.student-queue-call__copy strong,
+.student-queue-call__copy small { overflow: visible; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; line-height: 1.6; }
+
+/* أرقام التذاكر لا تنكسر على سطرين */
+.employee-queue-item > :first-child { width: auto; min-width: 58px; flex-shrink: 0; padding-inline: 6px; white-space: nowrap; }
+
+/* الصفحة الرئيسية للطالب */
+.student-welcome h1 { display: block; }
+.student-active-ticket { border-image: none; border-top-color: #7c3aed; }
+.student-active-ticket__title { flex: 1; min-width: 0; }
+.student-active-ticket__window { flex-shrink: 0; max-width: 45%; }
+.student-active-ticket__qr-wrap { align-items: flex-start; }
+.student-active-ticket__meter { position: relative; margin-bottom: 26px; }
+.student-active-ticket__meter small { position: absolute; top: calc(100% + 7px); left: 50%; transform: translateX(-50%); white-space: nowrap; }
+
+/* الموظف */
+.employee-support-status { max-width: 100%; white-space: normal; line-height: 1.6; }
+.services-filters { flex-wrap: wrap; justify-content: flex-start; }
+
+@media (max-width: 900px) {
+  .employee-account-grid { grid-template-columns: minmax(0, 1fr); }
+  .booking-selection-bar { flex-wrap: wrap; }
+}
+@media (max-width: 700px) {
+  .student-active-ticket__header { flex-wrap: wrap; }
+}
+@media (max-width: 560px) {
+  .employee-account-fields { grid-template-columns: minmax(0, 1fr); }
+  .employee-account-item, .employee-account-item--wide { grid-column: 1; }
+  .employee-queue-page__pause { flex-shrink: 1; white-space: normal; }
+}
+.student-active-ticket__ticket-details strong { white-space: nowrap; }
+.booking-counter__number { min-width: 58px; }
+.booking-counter__recommend { white-space: normal; }
+@media (max-width: 900px) {
+  .student-active-dashboard { grid-template-columns: minmax(0, 1fr); }
+  .student-active-dashboard > * { grid-column: 1; grid-row: auto; }
+}
+@media (max-width: 560px) {
+  div:has(> .employee-queue-page__pause) { flex-wrap: wrap; max-width: 100%; }
+  div:has(> .employee-queue-page__pause) > button { flex: 1 1 150px; min-width: 0; padding-inline: 10px; white-space: normal; }
+  button.booking-counter { grid-template-columns: minmax(0, 1fr); }
+  .booking-counter > * { grid-column: 1; }
+  .booking-counter__recommend { justify-self: start; order: -1; }
+}
+.ticket-card__status { max-width: 46%; }
+.ticket-card__status span { max-width: 100%; white-space: normal; line-height: 1.5; }
+.employee-queue-table__number { white-space: nowrap; }
+.employee-request-card h2, .employee-request-card h3, .employee-request-card strong, .employee-request-card small { min-width: 0; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.employee-request-card header > *, .employee-request-card header > * > * { min-width: 0; }
+.employee-request-card header > * > :first-child { flex-shrink: 0; }
