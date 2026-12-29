@@ -1,37 +1,44 @@
-# الواجهة (Frontend) — React + Vite
+# Frontend: React + Vite
 
-موقع الطلاب والموظفين لمنظومة الطابور الذكي. متصل بالخادم (ASP.NET Core) عن طريق `src/api.js`.
+The web app for students, staff and admins. It talks to the ASP.NET Core backend through `src/api.js`.
 
-## التشغيل محليًا
+## Run locally
+
 ```bash
 cd frontend
 npm install
-npm run dev          # http://localhost:5173  (الطلبات تروح /api ← http://localhost:8000 تلقائيًا)
+npm run dev          # http://localhost:5173 (requests to /api are proxied to http://localhost:8000)
 ```
-شغّل الخادم قبلها (من جذر المشروع): `cd backend/src/Scq.Api && dotnet run`، وجهّز البيانات:
-`dotnet run -- cmd:seed-catalog` ثم استورد كشف الطلبة `cmd:import-students ملف.xlsx 1`.
 
-## النشر على Vercel
-1. Import للريبو، و **Root Directory = `frontend`**، (Framework: Vite).
-2. Environment Variable: `VITE_API_URL` = رابط الخادم **HTTPS** (مثلًا `https://api.example.com`).
-3. في الخادم اضبط `Scq__CorsOrigins` = رابط موقع Vercel، وأعد تشغيله.
+Start the backend first, from the project root: `cd backend/src/Scq.Api && dotnet run`. Then prepare the data with
+`dotnet run -- cmd:seed-catalog` and import a student roster with `dotnet run -- cmd:import-students file.xlsx 1`.
 
-## الاختبارات (متصفح حقيقي — Playwright)
+## Deploy to Vercel
+
+1. Import the repository and set **Root Directory** to `frontend` (framework: Vite).
+2. Add the environment variable `VITE_API_URL` with the backend's **HTTPS** URL, such as `https://api.example.com`.
+3. On the backend, set `Scq__CorsOrigins` to the Vercel site URL and restart it.
+
+## Browser tests (Playwright)
+
 ```bash
 npm i -D playwright && npx playwright install chromium
-node e2e/student.cjs      # تسجيل ← دخول ← خدمات ← مستندات ← موعد ← تذكرة ← الرئيسية
-node e2e/employee.cjs     # دخول موظف ← الطابور ← نداء ← إنهاء
-node e2e/features.cjs     # حجز فوري، ملف شخصي، استعادة كلمة المرور، صفحات الموظف
+node e2e/student.cjs      # register, sign in, services, documents, appointment, ticket, home
+node e2e/employee.cjs     # staff sign-in, queue, call, finish
+E2E_DB=<backend SQLite file> node e2e/features.cjs     # instant booking, profile, password reset, staff pages
 ```
-تحتاج الخادم شغّال ببيانات تجربة (كتالوج + طالب `T9001` + موظف). الأرقام القومية في السكربتات وهمية.
 
-## المربوط بالخادم
-- الدخول والتسجيل (طالب/موظف)، ونسيت كلمة المرور برابط على الإيميل (`/reset-password?token=`).
-- الخدمات والمواعيد والشبابيك، رفع المستندات، وكتابة «البيانات داخل الطلب».
-- الحجز بموعد، والحجز الفوري «احجز الآن» (لما القسم يكون مفتوح)، والتذكرة وQR.
-- رئيسية الطالب (التذكرة المباشرة، حالة الكلية، أوقات الانتظار) والملف الشخصي (هاتف، إيميل، قسم، تنبيهات).
-- الموظف: الرئيسية، الطابور (نداء/إنهاء/غياب/أولوية)، تحويل التذكرة لشباك آخر، الأداء، الإحصائية اليومية، الطلبات والمستندات (اعتماد/رفض/طلب استكمال)، الدعم الفني، والحساب.
+They need a running backend with test data: the catalog, student `T9001` and a staff member. The national IDs in the scripts are fake.
 
-## ملاحظات
-- لازم يكون للحساب إيميل مسجّل علشان يوصله رابط الاستعادة، والخادم محتاج إعدادات SMTP (`Scq__SmtpHost` وغيرها) و`Scq__FrontendUrl` = رابط الموقع.
-- اختبار المزايا: `E2E_DB=<ملف SQLite للخادم> node e2e/features.cjs` (الحجز الفوري، الملف الشخصي، الاستعادة، صفحات الموظف).
+## Features
+
+- **Accounts:** student and staff registration, sign-in, and password reset by email link (`/reset-password?token=`).
+- **Booking:** services, appointments and counters, document upload (from the computer or a phone by QR), instant booking while the department is open, ticket with QR.
+- **Student pages:** live ticket, wait times, requests, certificate download, profile, mobile notifications.
+- **Staff pages:** queue (call, finish, absent, priority, transfer), QR scanning, document review, performance, daily statistics, technical support.
+- **Admin panel:** overview and Excel export, staff approvals, working hours and holidays, counters, complaints and support, roster import.
+- **Public pages:** queue display screen and certificate verification.
+
+## Notes
+
+Password reset needs an email address on the account, SMTP settings on the backend (`Scq__SmtpHost` and the related settings), and `Scq__FrontendUrl` set to the site URL.

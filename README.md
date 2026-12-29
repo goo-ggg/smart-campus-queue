@@ -1,79 +1,100 @@
-# Smart Campus Queue — منظومة الطابور الذكي لخدمات شؤون الطلاب
+# Smart Campus Queue
 
-كلية التربية النوعية — جامعة المنصورة
+A smart queue management system for student affairs services.
+Graduation project, Faculty of Specific Education, Mansoura University.
 
-## تنظيم المشروع (لغتان، كل لغة في مكانها)
+**Live site:** https://smart-campus-queue-cuie.vercel.app
+
+Students book a turn online, follow the queue live and upload their documents before they arrive. Staff call, serve and transfer tickets from their counter, and managers get reports and control over departments, counters and working hours.
+
+## Project structure
+
 ```
 smart-campus-queue/
-├── backend/   الخادم — C# (ASP.NET Core 8 + EF Core + PostgreSQL) — 56 اختبار xUnit
-├── ai/        الذكاء الاصطناعي — Python (scikit-learn + OpenCV + Tesseract) — 18 اختبار pytest
-├── frontend/  الواجهة — React + Vite (تتنشر على Vercel)
-├── docs/book/ كتاب المشروع (PDF + مصدره)
-└── docker-compose.yml   تشغيل المنظومة كاملة بأمر واحد
+├── backend/             API server: C# (ASP.NET Core 8, EF Core, PostgreSQL), 60 xUnit tests
+├── ai/                  AI service: Python (scikit-learn, OpenCV, Tesseract), 18 pytest tests
+├── frontend/            Web app: React + Vite, deployed on Vercel
+├── docs/book/           Project book (PDF and its source, in Arabic)
+└── docker-compose.yml   Runs the database, AI service and API with one command
 ```
 
 ```
- الواجهة (React)  ──HTTP/WebSocket──▶  backend (C#, :8000)  ──HTTP──▶  ai (Python, :8001)
-                                            │
-                                            ▼
-                                     PostgreSQL (:5432)
+ frontend (React)  ──HTTP/WebSocket──▶  backend (C#, :8000)  ──HTTP──▶  ai (Python, :8001)
+                                              │
+                                              ▼
+                                       PostgreSQL (:5432)
 ```
 
-| الجزء | اللغة | المسؤولية |
+| Part | Language | Responsibility |
 |---|---|---|
-| `backend/` | C# | الحسابات والصلاحيات، الطابور والتذاكر، الشبابيك، الطلبات والمستندات، الإشعارات، التقارير (Excel/PDF)، شاشة العرض |
-| `ai/` | Python | 6 مكونات: توقع الانتظار، توقع الزحام، المساعد العربي، جودة الصورة، تحليل المشاعر، قراءة المستندات (OCR) |
+| [`backend/`](backend/README.md) | C# | Accounts and roles, queue and tickets, counters, requests and documents, notifications, reports (Excel/PDF), display screen |
+| [`ai/`](ai/README.md) | Python | Six components: wait-time prediction, congestion forecast, Arabic assistant, image quality, sentiment analysis, document reading (OCR) |
+| [`frontend/`](frontend/README.md) | JavaScript | Student, staff and admin pages, plus the public display screen |
 
-**كتالوج الخدمات** مطابق لـ«دليل مستندات خدمات الطالب»: 6 أقسام و36 خدمة. لكل مستند درجة إلزام (إلزامي / مشروط / اختياري)
-وطريقة تقديم (رفع ملف / بيانات داخل الطلب / يصدره النظام / اعتماد إلكتروني). يُنشأ بأمر `cmd:seed-catalog`، والرسوم تُضبط من لوحة الأدمن.
-بوابة الدفع الإلكتروني غير مفعّلة حاليًا: السداد يُسجَّل يدويًا (برقم مرجعي أو نقدي) والفاتورة والإيصال مسجلان كبنود «يصدرها النظام».
+If the AI service is down, the backend keeps working: it uses a simple rule for wait times, the assistant returns a fallback message, and documents are uploaded without automatic checks.
 
-لو خدمة الذكاء الاصطناعي متوقفة، الخادم يكمل شغله (توقع بقاعدة بسيطة، رسالة بديلة للمساعد، رفع المستندات بدون فحص).
+## Service catalog
 
-## التشغيل بأمر واحد (Docker)
+The catalog follows the college's student services document guide: 6 departments and 36 services. Each document has a requirement level (mandatory, conditional or optional) and a method (file upload, data typed in the request, issued by the system, or electronic approval). It is created with `cmd:seed-catalog`, and fees are set by the admin.
+
+There is no online payment gateway yet. Payments are recorded manually, either with a reference number or as cash.
+
+## Run with Docker
+
 ```bash
-cp .env.example .env        # وغيّر Scq__NidPepper و Scq__JwtSecret لقيم عشوائية طويلة
+cp .env.example .env        # then set Scq__NidPepper and Scq__JwtSecret to long random values
 docker compose up -d --build
 ```
-- الخادم + توثيق الواجهات: http://localhost:8000/docs
-- خدمة الذكاء الاصطناعي: http://localhost:8001/docs
 
-قيمة عشوائية للأسرار: `openssl rand -hex 32`
+The API and its documentation open at http://localhost:8000/docs. The AI service runs inside the Docker network and is not exposed to the host.
 
-## التطوير بدون Docker
+Generate a random secret with `openssl rand -hex 32`. To run the web app, see [`frontend/README.md`](frontend/README.md).
+
+## Run without Docker
+
 ```bash
-# 1) الذكاء الاصطناعي
+# 1) AI service
 cd ai && pip install -e ".[service,test]" && uvicorn service.main:app --port 8001
-# 2) الخادم (SQLite تلقائيًا للتجربة)
+
+# 2) Backend, in a second terminal (uses SQLite by default)
 cd backend/src/Scq.Api && dotnet run           # http://localhost:8000/docs
+
+# 3) Frontend, in a third terminal
+cd frontend && npm install && npm run dev      # http://localhost:5173
 ```
 
-## الاختبارات
+## Tests
+
 ```bash
-cd ai && pytest -q                                              # 18
-cd backend && dotnet test                                       # 49 (+7 تكامل تتخطى بدون خدمة AI)
-SCQ_TEST_AI_URL=http://localhost:8001 dotnet test               # 56 مع خدمة Python الحقيقية
+cd ai && pytest -q                                              # 18 tests
+cd backend && dotnet test                                       # 53 tests (7 AI integration tests are skipped)
+SCQ_TEST_AI_URL=http://localhost:8001 dotnet test               # all 60, with the real Python service running
 ```
 
-ملفات كشوف الطلاب (Excel) لا تُرفع على GitHub لأنها تحتوي أرقامًا قومية؛ تُوضع يدويًا في `backend/data/`.
-الرقم القومي لا يُخزَّن أبدًا: بصمة SHA-256 مع pepper + آخر 4 أرقام فقط.
+## Privacy
 
-## النشر بدون ترمنال (Render + Neon + Vercel)
-1. **قاعدة البيانات:** مشروع PostgreSQL على Neon، وانسخ الاتصال بصيغة Npgsql:
+- National IDs are never stored. Only a SHA-256 fingerprint with a secret pepper and the last 4 digits are kept.
+- Student and staff rosters (Excel) are not in this repository because they contain national IDs. Place them in `backend/data/` manually.
+- The public display screen shows ticket numbers only, with no names.
+
+## Deployment
+
+1. **Database:** create a PostgreSQL project (for example on Neon) and copy the connection string in Npgsql format:
    `Host=...;Database=...;Username=...;Password=...;SSL Mode=Require`.
-2. **الباك على Render:** Web Service من الريبو، Runtime = Docker، Dockerfile Path = `backend/Dockerfile`، Docker Context = `.`.
-   متغيرات البيئة:
-   | المتغير | القيمة |
+2. **Backend:** deploy to any host that supports Docker or ASP.NET Core 8. For Docker hosts such as Render, set the Dockerfile path to `backend/Dockerfile` and the build context to `.`. Environment variables:
+
+   | Variable | Value |
    |---|---|
-   | `ConnectionStrings__Default` | اتصال Neon |
-   | `Scq__JwtSecret` | نص سري طويل (32+ حرف) |
-   | `Scq__NidPepper` | نص سري ثابت — **لا يتغير بعد استيراد الطلبة** |
+   | `ConnectionStrings__Default` | PostgreSQL connection string |
+   | `Scq__JwtSecret` | Long secret text (32+ characters) |
+   | `Scq__NidPepper` | Fixed secret text. **Never change it after importing students** |
    | `Scq__AutoMigrate` | `true` |
-   | `Scq__AutoSeed` | `true` (ينشئ الأقسام والخدمات عند أول تشغيل) |
-   | `Scq__BootstrapAdminNid` / `Scq__BootstrapAdminPassword` | رقم قومي (14 رقم) وكلمة مرور (8+) لأول أدمن |
-   | `Scq__CorsOrigins` / `Scq__FrontendUrl` | رابط موقع Vercel |
-   | `Scq__AiUrl` | اختياري (خدمة الذكاء الاصطناعي) |
-   | `PORT` | `8000` |
-3. **الفرونت على Vercel:** Root Directory = `frontend`، و`VITE_API_URL` = رابط الباك HTTPS.
-4. ادخل بحساب الأدمن، وارفع كشوف الطلبة والموظفين عبر `POST /admin/students/import?year=1` و`POST /admin/staff/import`.
-5. بعد تجهيز أول أدمن احذف `Scq__BootstrapAdminPassword` من الإعدادات.
+   | `Scq__AutoSeed` | `true` (creates departments and services on first run) |
+   | `Scq__BootstrapAdminNid` / `Scq__BootstrapAdminPassword` | National ID (14 digits) and password (8+ characters) of the first admin |
+   | `Scq__CorsOrigins` / `Scq__FrontendUrl` | URL of the web app |
+   | `Scq__AiUrl` | Optional, URL of the AI service |
+   | `PORT` | `8000` (Docker hosts) |
+
+3. **Frontend on Vercel:** set Root Directory to `frontend` and `VITE_API_URL` to the backend's HTTPS URL.
+4. Sign in as the admin and upload the student and staff rosters from `/admin/import`.
+5. Once the first admin works, remove `Scq__BootstrapAdminPassword` from the settings.
