@@ -186,7 +186,14 @@ export async function bookTicket({ bookingData, appointment, files, transactionI
 
 // شكل التذكرة الذي تعرضه الشاشات (ticket.number / reference / progressPercent ...)
 export function ticketView(t, live) {
+  const ahead = live?.position ?? t.position ?? 0
+  const [lo, hi] = t.estimated_range || []
+  const called = ['called', 'serving'].includes(t.status)
+  const mins = t.estimated_minutes == null ? null : Math.round(t.estimated_minutes)
   return {
+    peopleAhead: ahead, queuePosition: String(ahead), queueProgressPercent: live?.progress_percent ?? 0,
+    estimatedWait: called ? 'دورك الآن' : mins == null ? 'يتحدد عند فتح الشباك' : hi > lo ? `${arN(lo)} – ${arN(hi)} دقيقة` : mins < 1 ? 'أقل من دقيقة' : `حوالي ${arN(mins)} دقيقة`,
+    canPostpone: t.status === 'waiting' && !t.scheduled_for,
     id: t.id, number: t.number, queueNumber: t.number, reference: t.ref, status: t.status, position: t.position,
     windowLabel: t.counter_name || 'أي شباك متاح', qrToken: t.qr_token, arrived: t.arrived, canRate: t.can_rate,
     estimatedMinutes: t.estimated_minutes, estimatedRange: t.estimated_range, scheduledFor: t.scheduled_for,
@@ -210,6 +217,7 @@ export async function currentTicket() {
   return rec
 }
 export const cancelTicket = async (id) => { await request(`/tickets/${id}/cancel`, { method: 'POST' }); window.localStorage.removeItem('scq.student.active-ticket') }
+export const postponeTicket = (id) => request(`/tickets/${id}/postpone`, { method: 'POST' })
 export const arriveTicket = (id, code) => request(`/tickets/${id}/arrive`, { method: 'POST', body: { code } })
 export async function ticketQrUrl(id) {
   const r = await request(`/tickets/${id}/qr.png`, { raw: true })
@@ -354,6 +362,27 @@ export function queueEntriesFromLive(t, live, arrived) {
 // ---- استيراد الكشوف (أدمن فقط)
 export const importStudents = (year, file) => { const form = new FormData(); form.append('file', file, file.name); return request(`/admin/students/import?year=${year}`, { method: 'POST', form }) }
 export const importStaff = (file) => { const form = new FormData(); form.append('file', file, file.name); return request('/admin/staff/import', { method: 'POST', form }) }
+// ---- إدارة النظام (أدمن)
+export const adminOverview = (from, to) => request(`/stats/overview?date_from=${from}&date_to=${to}`)
+export const adminStaffStats = (from, to) => request(`/stats/staff?date_from=${from}&date_to=${to}`)
+export async function adminExport(from, to) {
+  const r = await request(`/stats/export.xlsx?date_from=${from}&date_to=${to}`, { raw: true })
+  const url = URL.createObjectURL(await r.blob())
+  const a = document.createElement('a'); a.href = url; a.download = `scq-${from}_${to}.xlsx`; a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 5000)
+}
+export const adminPendingStaff = () => request('/admin/staff?pending=true')
+export const adminApproveStaff = (id, approve) => request(`/admin/staff/${id}/approve?approve=${approve}`, { method: 'POST' })
+export const adminDepartments = () => request('/admin/departments')
+export const adminHours = (id) => request(`/admin/departments/${id}/hours`)
+export const adminSetHours = (id, hours) => request(`/admin/departments/${id}/hours`, { method: 'PUT', body: hours })
+export const adminHolidays = () => request('/admin/holidays')
+export const adminAddHoliday = (day, reason) => request('/admin/holidays', { method: 'POST', body: { day, reason } })
+export const adminDeleteHoliday = (id) => request(`/admin/holidays/${id}`, { method: 'DELETE' })
+export const adminFeedback = () => request('/feedback?limit=100')
+export const adminSetFeedback = (id, status) => request(`/feedback/${id}?status=${status}`, { method: 'PATCH' })
+export const adminSupport = () => request('/support/tickets')
+export const adminSetSupport = (id, status) => request(`/support/tickets/${id}?status=${status}`, { method: 'PATCH' })
 export const adminResetPassword = (nationalId, newPassword) =>
   request('/admin/users/reset-password', { method: 'POST', body: { national_id: digits(nationalId), new_password: newPassword } })
 

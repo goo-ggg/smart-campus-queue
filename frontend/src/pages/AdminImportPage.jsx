@@ -32,7 +32,8 @@ export default function AdminImportPage() {
   return <div dir="rtl">
     <Navbar variant="account" backLabel="الرئيسية" backTo="/" />
     <main style={{ maxWidth: 640, margin: '2rem auto', padding: 16, display: 'grid', gap: 16 }}>
-      <h1>لوحة الأدمن</h1>
+      <h1>الكشوف وكلمات المرور</h1>
+      <p><Link to="/admin">→ الرجوع للوحة الأدمن</Link></p>
       <p><Link to="/display" target="_blank" rel="noopener noreferrer">افتح شاشة عرض الطابور (للتلفزيون) ↗</Link></p>
       <p>ارفع ملفات Excel الرسمية. الأرقام القومية بتتحوّل لبصمة ومبتتخزنش، ورفع نفس الكشف مرتين مفيهوش تكرار. الصفحة دي بتشتغل بحساب الأدمن بس.</p>
       <section style={box}>

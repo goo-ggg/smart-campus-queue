@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { arriveTicket, cancelTicket, currentTicket, loadHomeDashboard } from '../api.js'
+import { arriveTicket, cancelTicket, currentTicket, loadHomeDashboard, postponeTicket } from '../api.js'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import Navbar from '../components/layout/Navbar.jsx'
 import TicketQrCode from '../components/booking/TicketQrCode.jsx'
@@ -137,6 +137,11 @@ export default function StudentHomePage() {
     navigate('/student/home', { state: { student: { name: studentName }, activeTicket: confirmedTicket, hasActiveTicket: true } })
   }
 
+  const postponeTurn = async () => {
+    if (!window.confirm('هترجع لآخر الطابور برقم تذكرتك نفسه، والتأجيل متاح مرة واحدة بس. تأجّل دورك؟')) return
+    try { await postponeTicket(ticket.id); setServerTicket(await currentTicket()) } catch (e) { window.alert(e.message) }
+  }
+
   const confirmTicketCancellation = async () => {
     try { await cancelTicket(ticket.id); setServerTicket(null) } catch (e) { window.alert(e.message); return }
     window.localStorage.removeItem(activeTicketStorageKey)
@@ -179,11 +184,11 @@ export default function StudentHomePage() {
                 <div className="student-active-ticket__window"><small>القسم / الشباك</small><strong>{appointmentWindow?.name || ticket.windowLabel || 'شباك ١'}{!appointmentWindow?.name && !ticket.windowLabel ? ` (${ticketDepartment})` : ''}</strong></div>
               </header>
               <div className="student-active-ticket__body">
-                <div className="student-active-ticket__ticket-details"><small>رقم تذكرتك في الطابور الذكي</small><div><strong>{ticketNumber}</strong><span><small>/ دورك الحالي</small></span></div><em><i className="bi bi-stopwatch" /> الوقت المتوقع المتبقي: <b>{ticket.estimatedWait || 'حوالي ٦ دقائق'}</b></em></div>
-                <div className="student-active-ticket__qr-wrap"><div className="student-active-ticket__qr-card"><TicketQrCode ticketId={ticket.id} image={ticket.qrCodeImage} value={ticket.reference || ticketNumber} className="student-active-ticket__qr" imageClassName="student-active-ticket__qr-image" /><small>رمز QR</small></div><div className="student-active-ticket__meter" style={{ '--ticket-progress': `${Number(ticket.queueProgressPercent ?? 72) * 3.6}deg` }}><strong>{ticket.queuePosition || '٢'}</strong><small>طلاب قبلك</small></div></div>
+                <div className="student-active-ticket__ticket-details"><small>رقم تذكرتك في الطابور الذكي</small><div><strong>{ticketNumber}</strong><span><small>/ دورك الحالي</small></span></div><em><i className="bi bi-stopwatch" /> الوقت المتوقع المتبقي: <b>{ticket.estimatedWait || '—'}</b></em></div>
+                <div className="student-active-ticket__qr-wrap"><div className="student-active-ticket__qr-card"><TicketQrCode ticketId={ticket.id} image={ticket.qrCodeImage} value={ticket.reference || ticketNumber} className="student-active-ticket__qr" imageClassName="student-active-ticket__qr-image" /><small>رمز QR</small></div><div className="student-active-ticket__meter" style={{ '--ticket-progress': `${Number(ticket.queueProgressPercent ?? 0) * 3.6}deg` }}><strong>{ticket.queuePosition || '—'}</strong><small>طلاب قبلك</small></div></div>
               </div>
-              <div className="student-active-ticket__progress"><div><span><i /> مؤشر الطابور الحي: الشباك يستقبل الآن {ticket.servingNumber || 'A-022'}</span><strong>{ticketProgress}% من مسار الانتظار اكتمل</strong></div><div className="student-active-ticket__progress-line"><i style={{ width: `${ticketProgress}%` }} /></div></div>
-              <div className={`student-active-ticket__actions${activeTicket.arrivalConfirmed ? ' is-arrival-confirmed' : ''}`}>{activeTicket.arrivalConfirmed ? <span className="student-arrival-confirmed"><i className="bi bi-check-circle-fill" /> تم تأكيد الوصول للصالة بنجاح <b>• أنت في مسار النداء المباشر</b></span> : <button type="button" onClick={() => setArrivalModalOpen(true)}><i className="bi bi-geo-alt" /> تأكيد الوصول للصالة</button>}<button type="button" onClick={() => setCancelModalOpen(true)}><i className="bi bi-x-circle" /> إلغاء الحجز</button></div>
+              <div className="student-active-ticket__progress"><div><span><i /> مؤشر الطابور الحي: {ticket.servingNumber ? `الشباك يستقبل الآن ${ticket.servingNumber}` : 'لم يبدأ النداء بعد'}</span><strong>{ticketProgress}% من مسار الانتظار اكتمل</strong></div><div className="student-active-ticket__progress-line"><i style={{ width: `${ticketProgress}%` }} /></div></div>
+              <div className={`student-active-ticket__actions${activeTicket.arrivalConfirmed ? ' is-arrival-confirmed' : ''}`}>{activeTicket.arrivalConfirmed ? <span className="student-arrival-confirmed"><i className="bi bi-check-circle-fill" /> تم تأكيد الوصول للصالة بنجاح <b>• أنت في مسار النداء المباشر</b></span> : <button type="button" onClick={() => setArrivalModalOpen(true)}><i className="bi bi-geo-alt" /> تأكيد الوصول للصالة</button>}{ticket.canPostpone && <button type="button" className="student-postpone" onClick={postponeTurn}><i className="bi bi-clock-history" /> تأجيل دوري</button>}<button type="button" onClick={() => setCancelModalOpen(true)}><i className="bi bi-x-circle" /> إلغاء الحجز</button></div>
             </section>
             {activeTicket.arrivalConfirmed && <section className="student-queue-call" aria-labelledby="student-queue-call-title">
               <header className="student-queue-call__header"><span className="student-queue-call__icon"><i className="bi bi-clipboard2-check" /></span><div><h2 id="student-queue-call-title">تسلسل الأدوار والنداء المباشر</h2><p>{appointmentWindow?.name || ticket.windowLabel || 'شباك ١ (شؤون الطلاب)'} • متابعة حية لترتيب الانتظار</p></div><span className="student-queue-call__live"><i /> مباشر وحالي</span></header>

@@ -8,6 +8,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx'
 import AdminImportPage from './pages/AdminImportPage.jsx'
 import DisplayPage from './pages/DisplayPage.jsx'
+import AdminPage from './pages/AdminPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import StudentAccountPage from './pages/StudentAccountPage.jsx'
 import StudentHomePage from './pages/StudentHomePage.jsx'
@@ -58,6 +59,7 @@ function AppContent() {
         <Route path="/student/booking/:serviceId/:transactionId" element={<StudentBookingPage />} />
         <Route path="/student/ticket/:serviceId/:transactionId" element={<StudentTicketPage />} />
         <Route path="/employee/account" element={<EmployeeAccountPage />} />
+        <Route path="/admin" element={<AdminPage />} />
         <Route path="/admin/import" element={<AdminImportPage />} />
         <Route path="/policies" element={<UsagePolicyPage />} />
         <Route path="/display" element={<DisplayPage />} />

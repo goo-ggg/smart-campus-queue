@@ -62,7 +62,7 @@ export default function StudentTicketPage() {
               <li>توجه إلى المبنى الإداري الرئيسي - الطابق الأرضي.</li>
               <li>توجه إلى {selectedWindow?.department || 'شؤون الطلاب'} ({ticket.windowLabel || 'شباك الخدمة'}).</li>
             </ol>
-            <div className="ticket-ai-note"><i className="bi bi-map" /><span><strong>قاعدة الخدمات الذكية AI</strong><small>يُظهر مسار الخريطة داخل الكلية.</small></span><button type="button">عرض الخريطة</button></div>
+            <div className="ticket-ai-note"><i className="bi bi-map" /><span><strong>موقع الكلية</strong><small>افتح الموقع على خرائط Google.</small></span><button type="button" onClick={() => window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('كلية التربية النوعية جامعة المنصورة'), '_blank', 'noopener')}>عرض الخريطة</button></div>
           </section>
         </aside>
 
@@ -72,14 +72,14 @@ export default function StudentTicketPage() {
             <div className="ticket-card__status"><span><i className="bi bi-circle-fill" /> {ticket.statusLabel || 'مؤكد ونشط'}</span><small>{ticket.statusNote || 'معاملة فورية'}</small></div>
           </header>
           <div className="ticket-card__body">
-            <div className="ticket-number-panel"><div><small>رقم التذكرة الحالي</small><strong>{ticketNumber}</strong></div><div className="ticket-wait"><span><i className="bi bi-hourglass-split" /></span><small>الوقت المتوقع للدور</small><strong>{ticket.estimatedWait || '٥ – ٧ دقائق'}</strong></div></div>
+            <div className="ticket-number-panel"><div><small>رقم التذكرة الحالي</small><strong>{ticketNumber}</strong></div><div className="ticket-wait"><span><i className="bi bi-hourglass-split" /></span><small>الوقت المتوقع للدور</small><strong>{ticket.estimatedWait || '—'}</strong></div></div>
             <div className="ticket-dash" />
             <div className="ticket-details">
               <div><small>نوع المعاملة</small><strong>{transactionName}</strong></div>
               <div><small>الجهة الإدارية</small><strong>{selectedWindow?.department || service?.name || 'شؤون الطلاب والامتحانات'}</strong></div>
               <div><small>الشباك المخصص</small><strong>{ticket.windowLabel || `${selectedWindow?.name || 'شباك ١'}${ticket.staffName ? ` (${ticket.staffName})` : ''}`}</strong></div>
               <div><small>تاريخ الحجز والوقت</small><strong>{ticketDate}{instant ? '' : `، ${slot?.label || 'يحدد عند تأكيد الحجز'}`}</strong></div>
-              <div><small>ترتيبك في الدور</small><strong className="ticket-details__queue">{ticket.peopleAhead ?? 3} طلاب قبلك فقط</strong></div>
+              <div><small>ترتيبك في الدور</small><strong className="ticket-details__queue">{ticket.peopleAhead == null ? '—' : ticket.peopleAhead === 0 ? 'أنت التالي' : `${ticket.peopleAhead} قبلك فقط`}</strong></div>
               <div><small>الرقم القومي / الجامعي</small><strong>{ticket.studentId || student.code || student.studentId || '—'}</strong></div>
             </div>
             <div className="ticket-qr-panel">

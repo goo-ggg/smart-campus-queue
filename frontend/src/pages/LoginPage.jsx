@@ -52,7 +52,7 @@ export default function LoginPage({ mode = 'student' }) {
         let activeTicket = null
         try { activeTicket = await currentTicket() } catch { activeTicket = null }
         navigate('/student/home', { state: { student: profile, activeTicket, hasActiveTicket: Boolean(activeTicket) } })
-      } else navigate(profile.role === 'admin' ? '/admin/import' : '/employee/home', { state: { employee: profile } })
+      } else navigate(profile.role === 'admin' ? '/admin' : '/employee/home', { state: { employee: profile } })
     }).catch((e) => { setErrors({ password: ' ' }); setNotice(e instanceof ApiError ? e.message : 'تعذّر تسجيل الدخول') }).finally(() => setBusy(false))
   }
 
